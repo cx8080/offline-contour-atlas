@@ -1,0 +1,25 @@
+{
+  "lowMem": true,
+  "demKeys": [
+    "70_28",
+    "68_29"
+  ],
+  "demType": "Int16Array",
+  "demValues": [
+    3735,
+    4541,
+    3165
+  ],
+  "elevAt_99_5_28_0": 3366.698365043782,
+  "measuredFine": {
+    "v": 3367,
+    "coarse": false
+  },
+  "measuredCoarseFallback": {
+    "v": 14,
+    "coarse": true
+  },
+  "heapMB": 582,
+  "exceptions": [],
+  "checkedAt": "2026-12-26T14:13:02.104Z"
+}
