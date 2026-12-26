@@ -20,7 +20,7 @@
 
 **Acknowledgements:** [Insert acknowledgements]
 
-**Data availability statement:** The contour and DEM datasets used in this study are derived from [source and licence to be stated]. The prototype implementation and benchmarking scripts are available at [repository URL / DOI to be inserted upon publication]. Derived datasets are archived at [repository URL].
+**Data availability statement:** The prototype implementation (v34) is publicly available at https://github.com/cx8080/offline-contour-atlas (MIT licence), including all source code, the compact contour and DEM codecs, the vendored rendering libraries, and a copy of this manuscript. The precomputed contour and DEM tile archives (~5.2 GB fine tiles, ~8.4 GB DEM tiles, 65 MB national overview) are not hosted in the code repository because of file-size limits and are available from the authors upon reasonable request for academic reproduction. [Source provenance and licence of the underlying elevation data to be stated before submission.]
 
 **Ethics approval:** Not applicable.
 
@@ -250,7 +250,7 @@ The central design insight is that interactive offline contour rendering is boun
 
 Several trade-offs deserve explicit discussion. First, stride sampling $\sigma = 2$ and mobile Canvas smoothing with $p = 1$ are deliberate visual-fidelity concessions on constrained devices; their geometric impact must be quantified in the pending accuracy experiment rather than assumed negligible. Second, releasing base64 payloads on low-memory devices converts a memory problem into a reload cost when the viewport moves outside the previous decode box; this is acceptable for panning within a tile but may cause a visible stall on long jumps. Third, treating each polyline independently guarantees the absence of *new* inter-contour crossings but does not perform full cartographic generalization; in extremely steep terrain, label and line density remain a visual challenge that would require relief-aware displacement (Mackaness et al., 2007). Fourth, the coarse-grid fallback trades vertical precision for national coverage; explicit UI labelling mitigates the risk of misinterpreting approximate values as survey-grade elevations.
 
-The architecture generalizes beyond China: the encoding, viewport-clipped decoding, and bounded-cache mechanisms are dataset-agnostic, and the global spherical extension demonstrates operation on a planetary tile pyramid. Deployment across browser, Electron, and Capacitor targets with no cloud dependency makes the system suitable for field use where connectivity cannot be assumed.
+The architecture generalizes beyond China: the encoding, viewport-clipped decoding, and bounded-cache mechanisms are dataset-agnostic, and the global spherical extension demonstrates operation on a planetary tile pyramid. Deployment across browser, Electron, and Capacitor targets with no cloud dependency makes the system suitable for field use where connectivity cannot be assumed. To support reproducibility, the v34 implementation is released as open source at https://github.com/cx8080/offline-contour-atlas under the MIT licence, with the codecs, instrumentation hooks, and reproduction parameters documented in the repository.
 
 ---
 
@@ -262,7 +262,7 @@ We presented an offline-first, multi-resolution contour rendering and elevation-
 
 ## Declarations
 
-**Data availability:** [To be completed with repository URLs and licence details.]
+**Data availability:** Source code and manuscript are available at https://github.com/cx8080/offline-contour-atlas (MIT licence, commit corresponding to build v34). Precomputed contour and DEM tile archives are available from the authors upon reasonable request; their provenance and licence will be specified prior to submission.
 
 **Funding:** [To be completed.]
 
