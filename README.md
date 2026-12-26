@@ -13,7 +13,7 @@ This repository accompanies the manuscript *"Offline Multi-Resolution Contour Re
 - **Progressive level-budgeted decoding**: at most 8 contour levels per frame on desktop, 24 under the low-memory profile (`?lowmem=1`).
 - **Scale-dependent LOD**: 500/800 m national overview at z < 9; 50 m at z = 9 and 20 m at z ≥ 10 from 4°×4° fine tiles.
 - **Adaptive corner-cutting smoothing** (`chaikinLine`): Chaikin subdivision applied only at turning angles > 24°, with 2 passes on WebGL and 1 pass on Canvas.
-- **Bounded LRU caches**: 8 decoded overview levels, 2 simplification tolerance keys, 2 resident fine tiles; post-decoding base64 release on low-memory devices.
+- **Bounded LRU caches**: 8 decoded overview levels, 2 simplification tolerance keys, 2 resident fine tiles, and 4/2 decoded Int16 DEM and navigation-mask tiles (desktop/low-memory); post-decoding base64 release on low-memory devices.
 - **Two-tier elevation query**: bilinear interpolation over local DEM tiles with a 0.05° national coarse-grid fallback that is explicitly labelled `≈ coarse`.
 - **Routing and elevation profiling**: OSRM multi-alternative routing, route elevation profiles, GCJ-02 conversion in the WebGL vertex shader for online Gaode basemap overlays.
 - **Cross-platform delivery**: browser/PWA (Service Worker), Electron desktop (portable `userData`), and Capacitor Android APK; `file://` execution supported via script/base64 fallback.
@@ -28,7 +28,16 @@ src/                  Application source (v34)
   index.html, styles.css, sw.js, manifest.json
   cities.js, geo_names.js, peaks.js, sea_data.js, terrain_features.js
 tools/                Data preprocessing and codec generation scripts
+experiments/          Controlled evaluation scripts + measured result JSONs
+  decode_lib.py       Exact Python port of the contour and DEM codecs
+  exp1_vertical_accuracy.py / exp1_confidence.py   SRTM 30 m accuracy + bootstrap CIs
+  exp2_geometry_fidelity.py   Marching-squares contour fidelity + ablation
+  exp3_desktop_benchmark.mjs  20-round (340-step) repeated-zoom benchmark
+  exp4_ablation.mjs    Six-variant single-mechanism ablation
+  make_figures.py     Generates figures/ from the measured JSONs
+figures/              Seven SVG figures (four method diagrams, three data plots)
 manuscript.md         English manuscript for Transactions in GIS
+投稿检查表与待补实验.md  Submission checklist and experimental protocol
 LICENSE               MIT License
 ```
 
@@ -49,6 +58,21 @@ The developmental telemetry reported in the manuscript (v33→v34) was collected
 - Performance navigation timing plus `performance.memory.usedJSHeapSize` sampled across a repeated zoom schedule (z4→z12→z4).
 
 `window.__nav` exposes `measureElevWithSource` and related helpers for elevation-query verification.
+
+The controlled experiments reported in Sections 5.5–5.7 are fully reproducible from `experiments/` provided the precomputed `data/` directory is present:
+
+```bash
+# Python 3.13 with numpy and Pillow (fine DEM + coarse grid accuracy vs OpenTopoData SRTM 30 m)
+PYTHONPATH=<site-packages> python experiments/exp1_vertical_accuracy.py
+PYTHONPATH=<site-packages> python experiments/exp1_confidence.py
+PYTHONPATH=<site-packages> python experiments/exp2_geometry_fidelity.py
+# Headless Edge (Windows) controlled memory benchmark and ablation
+node experiments/exp3_desktop_benchmark.mjs
+node experiments/exp4_ablation.mjs
+python experiments/make_figures.py
+```
+
+All measured values are stored in `experiments/results_exp*.json`; figure SVG files are generated exclusively from these JSONs without synthetic values.
 
 ## Citation
 

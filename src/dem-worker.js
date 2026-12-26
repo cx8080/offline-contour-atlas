@@ -32,7 +32,7 @@
   // DEM：平面外推预测 + zigzag varint（与 app.js navDecodeDem 等价）
   function decodeDem(o) {
     var buf = b64(o.b64), w = o.w, h = o.h, n = w * h;
-    var elev = new Int32Array(n), i = 0, p = 0;
+    var elev = new Int16Array(n), i = 0, p = 0; // v34m: 高程在 ±32767m 内，Int16 省一半内存
     function rd() {
       var v = 0, sh = 0, b;
       do { b = buf[i++]; v |= (b & 0x7F) << sh; sh += 7; } while (b & 0x80);
@@ -71,15 +71,24 @@
       if (!r.ok) throw new Error('HTTP ' + r.status);
       return r.text();
     }).then(function (txt) {
-      var m = txt.indexOf("['" + key + "']=");
+      var m = txt.indexOf("['" + key + "']={");
       if (m < 0) throw new Error('key not found');
-      var body = txt.slice(m + key.length + 5).replace(/;\s*$/, '');
-      var o = JSON.parse(body);
-      var meta = { w: o.w, h: o.h, x0: o.x0, y0: o.y0, step: o.step };
-      var out;
+      // v34m: 单块 DEM 文件可达 126MB，几乎全是 base64。只解析元数据小片段 +
+      // 直接切片 b64 字符串，避免 JSON.parse 构造整块巨型字符串副本（降低解码峰值堆）。
+      var objStart = m + key.length + 5; // 指向 '{'
+      var meta, out;
       if (dir === 'dem') {
-        out = decodeDem(o); // Int32Array
+        var bmark = '"b64":"';
+        var bi = txt.indexOf(bmark, objStart);
+        if (bi < 0) throw new Error('b64 field not found');
+        var metaObj = JSON.parse(txt.slice(objStart, bi).replace(/,\s*$/, '') + '}');
+        meta = { w: metaObj.w, h: metaObj.h, x0: metaObj.x0, y0: metaObj.y0, step: metaObj.step };
+        var bmarkEnd = txt.indexOf('"', bi + bmark.length);
+        out = decodeDem({ b64: txt.slice(bi + bmark.length, bmarkEnd), w: meta.w, h: meta.h }); // Int16Array
       } else {
+        var body = txt.slice(objStart).replace(/;\s*$/, '');
+        var o = JSON.parse(body);
+        meta = { w: o.w, h: o.h, x0: o.x0, y0: o.y0, step: o.step };
         var n = o.w * o.h;
         meta.water = decodeMask(o.water, n);
         meta.cross = decodeMask(o.cross, n);

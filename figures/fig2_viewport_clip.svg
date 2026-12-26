@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="330" viewBox="0 0 820 330">
+<rect width="820" height="330" fill="#ffffff"/>
+<style>text{font-family:Arial,Helvetica,sans-serif;fill:#111}.ax{stroke:#222;stroke-width:1.2}.grid{stroke:#ddd;stroke-width:0.8}.lbl{font-size:13px}.ttl{font-size:15px;font-weight:bold}.sm{font-size:11px}</style>
+<rect x="40" y="50" width="740" height="220" fill="#fafcff" stroke="#8aa4c0" stroke-width="1.2"/>
+<text x="50" y="42" class="sm">4° × 4° encoded fine tile (varint stream)</text>
+<polyline fill="none" stroke="#bbbbbb" stroke-width="2" stroke-dasharray="5,4" points="60,220 140,195 220,210 300,155 380,175 460,120 540,140 620,95 710,110 760,80"/>
+<rect x="285" y="90" width="260" height="115" fill="#fff6e0" fill-opacity="0.7" stroke="#d97736" stroke-width="1.8" stroke-dasharray="6,3"/>
+<text x="295" y="108" class="sm" fill="#b06020">buffered viewport B</text>
+<polyline fill="none" stroke="#2563a6" stroke-width="3.2" points="300,155 380,175 460,120 540,140"/>
+<circle cx="300" cy="155" r="4" fill="#2563a6"/>
+<circle cx="380" cy="175" r="4" fill="#2563a6"/>
+<circle cx="460" cy="120" r="4" fill="#2563a6"/>
+<circle cx="540" cy="140" r="4" fill="#2563a6"/>
+<text x="300" y="235" class="sm">Only in-viewport runs are allocated into the heap; off-screen runs are skipped during the single varint pass.</text>
+<text x="20" y="310" class="sm">Figure 2. Viewport-clipped single-pass decoding: grey dashed = full encoded polyline, orange box = buffered viewport B, blue = emitted sub-polyline.</text>
+</svg>

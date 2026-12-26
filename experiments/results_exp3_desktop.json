@@ -1,0 +1,43 @@
+{
+  "build": "v34",
+  "viewport": [
+    28.8,
+    99.5
+  ],
+  "schedule": "z4->z12->z4 x20 (340 steps)",
+  "heapStartMB": 336,
+  "peakHeapMB": 2444,
+  "heapEndMB": 1378,
+  "postGcMB": [
+    444,
+    423,
+    524,
+    538,
+    424,
+    660,
+    824,
+    567,
+    992,
+    693,
+    828,
+    732,
+    669,
+    816,
+    815,
+    813,
+    1204,
+    1287,
+    1360,
+    1378
+  ],
+  "stepMsMedian": 394,
+  "stepMsP95": 1694,
+  "stepMsMax": 5019,
+  "longTaskCount": 650,
+  "longTaskP95ms": 762,
+  "longTaskMaxMs": 1183,
+  "exceptions": [],
+  "timeToFirstContourMs": 22003,
+  "measuredAt": "2026-12-26T13:52:31.311Z",
+  "environment": "Headless Edge (Windows), 1280x800, --enable-precise-memory-info, WebGL/Canvas dual backend"
+}

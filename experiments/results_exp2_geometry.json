@@ -1,0 +1,272 @@
+{
+  "hengduan": {
+    "bbox": [
+      99.0,
+      28.0,
+      99.4,
+      28.4
+    ],
+    "level_m": 3200,
+    "reference_vertices": 1926,
+    "reference_chains": 234,
+    "sampling_m": 60.0,
+    "variants": {
+      "sigma1_p0_raw": {
+        "sigma": 1,
+        "chaikin_passes": 0,
+        "dp": false,
+        "vertices": 1942,
+        "chains": 20,
+        "vertex_reduction_ratio": 0.99,
+        "hausdorff_m": 446.5,
+        "mean_nn_m": 20.0
+      },
+      "sigma1_p0_dp": {
+        "sigma": 1,
+        "chaikin_passes": 0,
+        "dp": true,
+        "vertices": 550,
+        "chains": 20,
+        "vertex_reduction_ratio": 3.5,
+        "hausdorff_m": 355.9,
+        "mean_nn_m": 39.6
+      },
+      "sigma1_p1_raw": {
+        "sigma": 1,
+        "chaikin_passes": 1,
+        "dp": false,
+        "vertices": 2711,
+        "chains": 20,
+        "vertex_reduction_ratio": 0.71,
+        "hausdorff_m": 447.1,
+        "mean_nn_m": 20.3
+      },
+      "sigma1_p1_dp": {
+        "sigma": 1,
+        "chaikin_passes": 1,
+        "dp": true,
+        "vertices": 526,
+        "chains": 20,
+        "vertex_reduction_ratio": 3.66,
+        "hausdorff_m": 358.5,
+        "mean_nn_m": 40.3
+      },
+      "sigma1_p2_raw": {
+        "sigma": 1,
+        "chaikin_passes": 2,
+        "dp": false,
+        "vertices": 3447,
+        "chains": 20,
+        "vertex_reduction_ratio": 0.56,
+        "hausdorff_m": 466.5,
+        "mean_nn_m": 20.9
+      },
+      "sigma1_p2_dp": {
+        "sigma": 1,
+        "chaikin_passes": 2,
+        "dp": true,
+        "vertices": 523,
+        "chains": 20,
+        "vertex_reduction_ratio": 3.68,
+        "hausdorff_m": 352.8,
+        "mean_nn_m": 40.6
+      },
+      "sigma2_p0_raw": {
+        "sigma": 2,
+        "chaikin_passes": 0,
+        "dp": false,
+        "vertices": 977,
+        "chains": 20,
+        "vertex_reduction_ratio": 1.97,
+        "hausdorff_m": 413.4,
+        "mean_nn_m": 33.3
+      },
+      "sigma2_p0_dp": {
+        "sigma": 2,
+        "chaikin_passes": 0,
+        "dp": true,
+        "vertices": 520,
+        "chains": 20,
+        "vertex_reduction_ratio": 3.7,
+        "hausdorff_m": 398.3,
+        "mean_nn_m": 46.5
+      },
+      "sigma2_p1_raw": {
+        "sigma": 2,
+        "chaikin_passes": 1,
+        "dp": false,
+        "vertices": 1521,
+        "chains": 20,
+        "vertex_reduction_ratio": 1.27,
+        "hausdorff_m": 408.7,
+        "mean_nn_m": 35.4
+      },
+      "sigma2_p1_dp": {
+        "sigma": 2,
+        "chaikin_passes": 1,
+        "dp": true,
+        "vertices": 453,
+        "chains": 20,
+        "vertex_reduction_ratio": 4.25,
+        "hausdorff_m": 394.7,
+        "mean_nn_m": 54.7
+      },
+      "sigma2_p2_raw": {
+        "sigma": 2,
+        "chaikin_passes": 2,
+        "dp": false,
+        "vertices": 2056,
+        "chains": 20,
+        "vertex_reduction_ratio": 0.94,
+        "hausdorff_m": 422.1,
+        "mean_nn_m": 36.6
+      },
+      "sigma2_p2_dp": {
+        "sigma": 2,
+        "chaikin_passes": 2,
+        "dp": true,
+        "vertices": 446,
+        "chains": 20,
+        "vertex_reduction_ratio": 4.32,
+        "hausdorff_m": 402.5,
+        "mean_nn_m": 55.5
+      }
+    },
+    "intersections_sigma2_p2": 0
+  },
+  "nanjing": {
+    "bbox": [
+      118.6,
+      32.0,
+      119.0,
+      32.4
+    ],
+    "level_m": 100,
+    "reference_vertices": 705,
+    "reference_chains": 80,
+    "sampling_m": 60.0,
+    "variants": {
+      "sigma1_p0_raw": {
+        "sigma": 1,
+        "chaikin_passes": 0,
+        "dp": false,
+        "vertices": 880,
+        "chains": 50,
+        "vertex_reduction_ratio": 0.8,
+        "hausdorff_m": 222.8,
+        "mean_nn_m": 18.3
+      },
+      "sigma1_p0_dp": {
+        "sigma": 1,
+        "chaikin_passes": 0,
+        "dp": true,
+        "vertices": 315,
+        "chains": 50,
+        "vertex_reduction_ratio": 2.24,
+        "hausdorff_m": 5012.1,
+        "mean_nn_m": 48.7
+      },
+      "sigma1_p1_raw": {
+        "sigma": 1,
+        "chaikin_passes": 1,
+        "dp": false,
+        "vertices": 1324,
+        "chains": 50,
+        "vertex_reduction_ratio": 0.53,
+        "hausdorff_m": 222.8,
+        "mean_nn_m": 20.5
+      },
+      "sigma1_p1_dp": {
+        "sigma": 1,
+        "chaikin_passes": 1,
+        "dp": true,
+        "vertices": 296,
+        "chains": 50,
+        "vertex_reduction_ratio": 2.38,
+        "hausdorff_m": 222.8,
+        "mean_nn_m": 41.0
+      },
+      "sigma1_p2_raw": {
+        "sigma": 1,
+        "chaikin_passes": 2,
+        "dp": false,
+        "vertices": 1817,
+        "chains": 50,
+        "vertex_reduction_ratio": 0.39,
+        "hausdorff_m": 222.8,
+        "mean_nn_m": 20.3
+      },
+      "sigma1_p2_dp": {
+        "sigma": 1,
+        "chaikin_passes": 2,
+        "dp": true,
+        "vertices": 295,
+        "chains": 50,
+        "vertex_reduction_ratio": 2.39,
+        "hausdorff_m": 222.8,
+        "mean_nn_m": 40.8
+      },
+      "sigma2_p0_raw": {
+        "sigma": 2,
+        "chaikin_passes": 0,
+        "dp": false,
+        "vertices": 458,
+        "chains": 48,
+        "vertex_reduction_ratio": 1.54,
+        "hausdorff_m": 222.8,
+        "mean_nn_m": 34.3
+      },
+      "sigma2_p0_dp": {
+        "sigma": 2,
+        "chaikin_passes": 0,
+        "dp": true,
+        "vertices": 267,
+        "chains": 48,
+        "vertex_reduction_ratio": 2.64,
+        "hausdorff_m": 5026.8,
+        "mean_nn_m": 59.3
+      },
+      "sigma2_p1_raw": {
+        "sigma": 2,
+        "chaikin_passes": 1,
+        "dp": false,
+        "vertices": 728,
+        "chains": 48,
+        "vertex_reduction_ratio": 0.97,
+        "hausdorff_m": 222.8,
+        "mean_nn_m": 37.8
+      },
+      "sigma2_p1_dp": {
+        "sigma": 2,
+        "chaikin_passes": 1,
+        "dp": true,
+        "vertices": 250,
+        "chains": 48,
+        "vertex_reduction_ratio": 2.82,
+        "hausdorff_m": 227.4,
+        "mean_nn_m": 53.6
+      },
+      "sigma2_p2_raw": {
+        "sigma": 2,
+        "chaikin_passes": 2,
+        "dp": false,
+        "vertices": 1028,
+        "chains": 48,
+        "vertex_reduction_ratio": 0.69,
+        "hausdorff_m": 224.7,
+        "mean_nn_m": 37.4
+      },
+      "sigma2_p2_dp": {
+        "sigma": 2,
+        "chaikin_passes": 2,
+        "dp": true,
+        "vertices": 240,
+        "chains": 48,
+        "vertex_reduction_ratio": 2.94,
+        "hausdorff_m": 236.7,
+        "mean_nn_m": 55.8
+      }
+    },
+    "intersections_sigma2_p2": 0
+  }
+}

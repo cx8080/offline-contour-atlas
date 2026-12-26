@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="420" viewBox="0 0 820 420">
+<rect width="820" height="420" fill="#ffffff"/>
+<style>text{font-family:Arial,Helvetica,sans-serif;fill:#111}.ax{stroke:#222;stroke-width:1.2}.grid{stroke:#ddd;stroke-width:0.8}.lbl{font-size:13px}.ttl{font-size:15px;font-weight:bold}.sm{font-size:11px}</style>
+<line x1="70" y1="330" x2="760" y2="330" class="ax"/>
+<line x1="70" y1="70" x2="70" y2="330" class="ax"/>
+<line x1="70.0" y1="70" x2="70.0" y2="330" class="grid"/>
+<text x="70.0" y="350" text-anchor="middle" class="sm">0×</text>
+<line x1="208.0" y1="70" x2="208.0" y2="330" class="grid"/>
+<text x="208.0" y="350" text-anchor="middle" class="sm">1×</text>
+<line x1="346.0" y1="70" x2="346.0" y2="330" class="grid"/>
+<text x="346.0" y="350" text-anchor="middle" class="sm">2×</text>
+<line x1="484.0" y1="70" x2="484.0" y2="330" class="grid"/>
+<text x="484.0" y="350" text-anchor="middle" class="sm">3×</text>
+<line x1="622.0" y1="70" x2="622.0" y2="330" class="grid"/>
+<text x="622.0" y="350" text-anchor="middle" class="sm">4×</text>
+<line x1="760.0" y1="70" x2="760.0" y2="330" class="grid"/>
+<text x="760.0" y="350" text-anchor="middle" class="sm">5×</text>
+<line x1="70" y1="330.0" x2="760" y2="330.0" class="grid"/>
+<text x="62" y="334.0" text-anchor="end" class="sm">0</text>
+<line x1="70" y1="270.0" x2="760" y2="270.0" class="grid"/>
+<text x="62" y="274.0" text-anchor="end" class="sm">15</text>
+<line x1="70" y1="210.0" x2="760" y2="210.0" class="grid"/>
+<text x="62" y="214.0" text-anchor="end" class="sm">30</text>
+<line x1="70" y1="150.0" x2="760" y2="150.0" class="grid"/>
+<text x="62" y="154.0" text-anchor="end" class="sm">45</text>
+<line x1="70" y1="90.0" x2="760" y2="90.0" class="grid"/>
+<text x="62" y="94.0" text-anchor="end" class="sm">60</text>
+<text x="415" y="376" text-anchor="middle" class="lbl">Vertex reduction ratio (reference / output)</text>
+<text x="20" y="200" class="lbl" transform="rotate(-90 20 200)">Mean nearest-neighbour distance (m)</text>
+<circle cx="206.6" cy="250.0" r="5" fill="#2563a6" fill-opacity="0.85"/>
+<circle cx="553.0" cy="171.6" r="5" fill="#2563a6" fill-opacity="0.85"/>
+<circle cx="168.0" cy="248.8" r="5" fill="#2563a6" fill-opacity="0.85"/>
+<circle cx="575.1" cy="168.8" r="5" fill="#2563a6" fill-opacity="0.85"/>
+<circle cx="147.3" cy="246.4" r="5" fill="#2563a6" fill-opacity="0.85"/>
+<circle cx="577.8" cy="167.6" r="5" fill="#2563a6" fill-opacity="0.85"/>
+<circle cx="341.9" cy="196.8" r="5" fill="#2563a6" fill-opacity="0.85"/>
+<circle cx="580.6" cy="144.0" r="5" fill="#2563a6" fill-opacity="0.85"/>
+<circle cx="245.3" cy="188.4" r="5" fill="#2563a6" fill-opacity="0.85"/>
+<circle cx="656.5" cy="111.2" r="5" fill="#2563a6" fill-opacity="0.85"/>
+<circle cx="199.7" cy="183.6" r="5" fill="#2563a6" fill-opacity="0.85"/>
+<circle cx="666.2" cy="108.0" r="5" fill="#2563a6" fill-opacity="0.85"/>
+<rect x="175.9" y="252.3" width="9" height="9" fill="#d97736" fill-opacity="0.85"/>
+<rect x="374.6" y="130.7" width="9" height="9" fill="#d97736" fill-opacity="0.85"/>
+<rect x="138.6" y="243.5" width="9" height="9" fill="#d97736" fill-opacity="0.85"/>
+<rect x="393.9" y="161.5" width="9" height="9" fill="#d97736" fill-opacity="0.85"/>
+<rect x="119.3" y="244.3" width="9" height="9" fill="#d97736" fill-opacity="0.85"/>
+<rect x="395.3" y="162.3" width="9" height="9" fill="#d97736" fill-opacity="0.85"/>
+<rect x="278.0" y="188.3" width="9" height="9" fill="#d97736" fill-opacity="0.85"/>
+<rect x="429.8" y="88.3" width="9" height="9" fill="#d97736" fill-opacity="0.85"/>
+<rect x="199.4" y="174.3" width="9" height="9" fill="#d97736" fill-opacity="0.85"/>
+<rect x="454.7" y="111.1" width="9" height="9" fill="#d97736" fill-opacity="0.85"/>
+<rect x="160.7" y="175.9" width="9" height="9" fill="#d97736" fill-opacity="0.85"/>
+<rect x="471.2" y="102.3" width="9" height="9" fill="#d97736" fill-opacity="0.85"/>
+<circle cx="90" cy="38" r="5" fill="#2563a6"/><text x="104" y="42" class="sm">Hengduan Mountains (3,200 m level)</text>
+<rect x="390" y="33" width="9" height="9" fill="#d97736"/><text x="408" y="42" class="sm">Nanjing (100 m level)</text>
+<text x="20" y="400" class="sm">Figure 6. Geometry fidelity vs. simplification across σ ∈ {1,2}, Chaikin passes ∈ {0,1,2}, and DP on/off (60 m resampling; reference = marching squares on the same z9 Terrarium grid). Shipped configuration (σ=2, p=2, DP): 4.32× / 55.5 m and 2.94× / 55.8 m; zero intra-level intersections.</text>
+</svg>

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="280" viewBox="0 0 820 280">
+<rect width="820" height="280" fill="#ffffff"/>
+<style>text{font-family:Arial,Helvetica,sans-serif;fill:#111}.ax{stroke:#222;stroke-width:1.2}.grid{stroke:#ddd;stroke-width:0.8}.lbl{font-size:13px}.ttl{font-size:15px;font-weight:bold}.sm{font-size:11px}</style>
+<line x1="70" y1="180" x2="760" y2="180" class="ax"/>
+<line x1="70.0" y1="175" x2="70.0" y2="185" class="ax"/>
+<text x="70.0" y="202" text-anchor="middle" class="sm">z4</text>
+<line x1="156.2" y1="175" x2="156.2" y2="185" class="ax"/>
+<text x="156.2" y="202" text-anchor="middle" class="sm">z5</text>
+<line x1="242.5" y1="175" x2="242.5" y2="185" class="ax"/>
+<text x="242.5" y="202" text-anchor="middle" class="sm">z6</text>
+<line x1="328.8" y1="175" x2="328.8" y2="185" class="ax"/>
+<text x="328.8" y="202" text-anchor="middle" class="sm">z7</text>
+<line x1="415.0" y1="175" x2="415.0" y2="185" class="ax"/>
+<text x="415.0" y="202" text-anchor="middle" class="sm">z8</text>
+<line x1="501.2" y1="175" x2="501.2" y2="185" class="ax"/>
+<text x="501.2" y="202" text-anchor="middle" class="sm">z9</text>
+<line x1="587.5" y1="175" x2="587.5" y2="185" class="ax"/>
+<text x="587.5" y="202" text-anchor="middle" class="sm">z10</text>
+<line x1="673.8" y1="175" x2="673.8" y2="185" class="ax"/>
+<text x="673.8" y="202" text-anchor="middle" class="sm">z11</text>
+<line x1="760.0" y1="175" x2="760.0" y2="185" class="ax"/>
+<text x="760.0" y="202" text-anchor="middle" class="sm">z12</text>
+<rect x="70" y="90" width="430" height="55" rx="5" fill="#eef4fb" stroke="#3a6ea5"/>
+<text x="285" y="115" text-anchor="middle" class="lbl">National overview (20-m source, stride-decimated)</text>
+<text x="285" y="135" text-anchor="middle" class="sm">I_ov = 500 m (z &lt; 8), 800 m (z ≥ 8); clipped LRU ≤ 8 levels</text>
+<rect x="510" y="90" width="250" height="55" rx="5" fill="#eef8ee" stroke="#3a8a4a"/>
+<text x="635" y="115" text-anchor="middle" class="lbl">4° fine tiles</text>
+<text x="635" y="135" text-anchor="middle" class="sm">50 m (z=9) → 20 m (z ≥ 10), σ=2</text>
+<line x1="500" y1="60" x2="500" y2="180" stroke="#d9534f" stroke-width="1.5" stroke-dasharray="5,3"/>
+<text x="510" y="75" class="sm" fill="#b04040">LOD switch at z = 9</text>
+<text x="20" y="255" class="sm">Figure 3. Scale-dependent level-of-detail transition: overview interval coarsening avoids contour tangling in high-relief terrain at low zoom, while fine tiles supply 20-m detail from z = 10.</text>
+</svg>

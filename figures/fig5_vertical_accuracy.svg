@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="420" viewBox="0 0 820 420">
+<rect width="820" height="420" fill="#ffffff"/>
+<style>text{font-family:Arial,Helvetica,sans-serif;fill:#111}.ax{stroke:#222;stroke-width:1.2}.grid{stroke:#ddd;stroke-width:0.8}.lbl{font-size:13px}.ttl{font-size:15px;font-weight:bold}.sm{font-size:11px}</style>
+<line x1="70" y1="330" x2="760" y2="330" class="ax"/>
+<line x1="70" y1="70" x2="70" y2="330" class="ax"/>
+<line x1="70" y1="330.0" x2="760" y2="330.0" class="grid"/>
+<text x="62" y="334.0" text-anchor="end" class="sm">0</text>
+<line x1="70" y1="265.0" x2="760" y2="265.0" class="grid"/>
+<text x="62" y="269.0" text-anchor="end" class="sm">100</text>
+<line x1="70" y1="200.0" x2="760" y2="200.0" class="grid"/>
+<text x="62" y="204.0" text-anchor="end" class="sm">200</text>
+<line x1="70" y1="135.0" x2="760" y2="135.0" class="grid"/>
+<text x="62" y="139.0" text-anchor="end" class="sm">300</text>
+<line x1="70" y1="70.0" x2="760" y2="70.0" class="grid"/>
+<text x="62" y="74.0" text-anchor="end" class="sm">400</text>
+<text x="20" y="200" class="lbl" transform="rotate(-90 20 200)">MAE (m)</text>
+<rect x="104.0" y="328.5" width="32" height="1.5" fill="#2563a6"/>
+<text x="120.0" y="323.5" text-anchor="middle" class="sm">2.3</text>
+<rect x="142.0" y="317.6" width="32" height="12.4" fill="#d97736"/>
+<text x="158.0" y="312.6" text-anchor="middle" class="sm">19.0</text>
+<text x="139.0" y="352" text-anchor="middle" class="lbl">Plain</text>
+<rect x="242.0" y="325.4" width="32" height="4.6" fill="#2563a6"/>
+<text x="258.0" y="320.4" text-anchor="middle" class="sm">7.1</text>
+<rect x="280.0" y="294.2" width="32" height="35.8" fill="#d97736"/>
+<text x="296.0" y="289.2" text-anchor="middle" class="sm">55.0</text>
+<text x="277.0" y="352" text-anchor="middle" class="lbl">Hill</text>
+<rect x="380.0" y="326.0" width="32" height="4.0" fill="#2563a6"/>
+<text x="396.0" y="321.0" text-anchor="middle" class="sm">6.2</text>
+<rect x="418.0" y="260.6" width="32" height="69.4" fill="#d97736"/>
+<text x="434.0" y="255.6" text-anchor="middle" class="sm">106.7</text>
+<text x="415.0" y="352" text-anchor="middle" class="lbl">Plateau</text>
+<rect x="518.0" y="320.8" width="32" height="9.2" fill="#2563a6"/>
+<text x="534.0" y="315.8" text-anchor="middle" class="sm">14.2</text>
+<rect x="556.0" y="117.0" width="32" height="213.0" fill="#d97736"/>
+<text x="572.0" y="112.0" text-anchor="middle" class="sm">327.8</text>
+<text x="553.0" y="352" text-anchor="middle" class="lbl">High mountain</text>
+<rect x="656.0" y="325.4" width="32" height="4.6" fill="#2563a6"/>
+<text x="672.0" y="320.4" text-anchor="middle" class="sm">7.1</text>
+<rect x="694.0" y="297.4" width="32" height="32.6" fill="#d97736"/>
+<text x="710.0" y="292.4" text-anchor="middle" class="sm">50.2</text>
+<text x="691.0" y="352" text-anchor="middle" class="lbl">Basin</text>
+<rect x="90" y="36" width="14" height="14" fill="#2563a6"/><text x="110" y="48" class="sm">Fine DEM (bilinear)</text>
+<rect x="290" y="36" width="14" height="14" fill="#d97736"/><text x="310" y="48" class="sm">Coarse fallback (0.05°)</text>
+<text x="20" y="400" class="sm">Figure 5. Vertical MAE by terrain class against OpenTopoData SRTM 30 m (N = 500, 100 per class; overall fine MAE 7.40 m, RMSE 11.69 m; coarse MAE 111.74 m, RMSE 214.93 m).</text>
+</svg>

@@ -2229,7 +2229,29 @@
      掩膜仍是 z9 网格，查询时按坐标换算到 z9 格点（水系/桥隧位置不受影响）。 */
   var NAVZ = 11, NAVN = 2048;
   var NAV_DEM = {};      // key -> {x0,y0,w,h,step,elev:Int16Array}
+  // v34m：地貌注记平均海拔会按 3x3 邻域预加载 DEM，旧版 NAV_DEM 只增不减，
+  // 每块 4° 瓦片 6144x6400 的 Int32 要 157MB，反复缩放数分钟即堆到数 GB。
+  // 改为 Int16（±32767m 足够覆盖全球高程，单块 ~78MB）+ 有界 LRU。
+  var NAV_DEM_MAX = LOW_MEM ? 2 : 4;
+  function trimNavDem(protectKey) {
+    var keys = Object.keys(NAV_DEM);
+    if (keys.length <= NAV_DEM_MAX) return;
+    for (var i = 0; i < keys.length && Object.keys(NAV_DEM).length > NAV_DEM_MAX; i++) {
+      if (keys[i] === protectKey) continue;
+      delete NAV_DEM[keys[i]];
+    }
+  }
   var NAV_MASK = {};     // key -> {x0,y0,w,h,step,water:Uint8Array,cross:Uint8Array}
+  // v34m：掩膜解压后单块约 78MB（两份 6144x6400 Uint8Array），同样需要有界 LRU
+  var NAV_MASK_MAX = LOW_MEM ? 2 : 4;
+  function trimNavMask(protectKey) {
+    var keys = Object.keys(NAV_MASK);
+    if (keys.length <= NAV_MASK_MAX) return;
+    for (var i = 0; i < keys.length && Object.keys(NAV_MASK).length > NAV_MASK_MAX; i++) {
+      if (keys[i] === protectKey) continue;
+      delete NAV_MASK[keys[i]];
+    }
+  }
   function navFetchTile(dir, key) {
     if (IS_FILE) {
       return loadScript('data/' + dir + '/' + key + '.js').then(function () {
@@ -2275,7 +2297,7 @@
   // 其余 d = a - (left + up - upleft)。还原必须严格按此定义，注意首行首列要累加。
   function navDecodeDem(o) {
     var buf = navB64(o.b64), w = o.w, h = o.h, n = w * h;
-    var elev = new Int32Array(n), i = 0, p = 0;
+    var elev = new Int16Array(n), i = 0, p = 0; // v34m: 高程在 ±32767m 内，Int16 比 Int32 省一半内存
     function rd() {
       var v = 0, sh = 0, b;
       do { b = buf[i++]; v |= (b & 0x7F) << sh; sh += 7; } while (b & 0x80);
@@ -2341,12 +2363,14 @@
           var o = window.DEM_TILES && window.DEM_TILES[key];
           if (!o) return false;
           NAV_DEM[key] = { w: o.w, h: o.h, x0: o.x0, y0: o.y0, step: o.step, elev: navDecodeDem(o) };
+          trimNavDem(key);
         } else {
           var o2 = window.NAVMASK && window.NAVMASK[key];
           if (!o2) return false;
           var n = o2.w * o2.h;
           NAV_MASK[key] = { w: o2.w, h: o2.h, x0: o2.x0, y0: o2.y0, step: o2.step,
             water: navDecodeMask(o2.water, n), cross: navDecodeMask(o2.cross, n) };
+          trimNavMask(key);
         }
         return true;
       }).catch(function () { return false; });
@@ -2367,10 +2391,12 @@
         var meta = m.meta || {};
         if (m.dir === 'dem') {
           NAV_DEM[key] = { w: meta.w, h: meta.h, x0: meta.x0, y0: meta.y0,
-            step: meta.step, elev: new Int32Array(m.buf) };
+            step: meta.step, elev: new Int16Array(m.buf) };
+          trimNavDem(key);
         } else {
           NAV_MASK[key] = { w: meta.w, h: meta.h, x0: meta.x0, y0: meta.y0, step: meta.step,
             water: new Uint8Array(m.water), cross: new Uint8Array(m.cross) };
+          trimNavMask(key);
         }
         resolve(true);
       };
@@ -2383,7 +2409,7 @@
     if (NAV_DEM[key]) return Promise.resolve(true);
     return navFetchTile('dem', key).then(function (o) {
       if (!o) return false;
-      try { o.elev = navDecodeDem(o); NAV_DEM[key] = o; return true; } catch (e) { return false; }
+      try { o.elev = navDecodeDem(o); NAV_DEM[key] = o; trimNavDem(key); return true; } catch (e) { return false; }
     }).catch(function () { return false; });
   }
   function loadNavTile(key) {
@@ -2403,6 +2429,7 @@
             o.water = navDecodeMask(o.water, n);
             o.cross = navDecodeMask(o.cross, n);
             NAV_MASK[key] = o;
+            trimNavMask(key);
           } catch (e) { return false; }
           return true;
         }).catch(function () { return false; });

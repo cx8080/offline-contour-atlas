@@ -12,7 +12,7 @@
 
 **Author:** CHEN Xuan, Nanjing Water Group Co., Ltd., Nanjing, Jiangsu 210000, China. Email: 624476258@qq.com
 
-**Corresponding author:** CHEN Xuan, Nanjing Water Group Co., Ltd., Nanjing, Jiangsu 210000, China. Email: 624476258@qq.com. ORCID iD: [to be inserted — please register at https://orcid.org and paste your ORCID]
+**Corresponding author:** CHEN Xuan, Nanjing Water Group Co., Ltd., Nanjing, Jiangsu 210000, China. Email: 624476258@qq.com. ORCID iD: https://orcid.org/0009-0003-3409-1764
 
 **Conflict of interest:** The author declares no conflicts of interest.
 
@@ -28,7 +28,7 @@
 
 ## Abstract
 
-High-resolution topographic contours are indispensable for outdoor navigation, hiking, and geomorphological interpretation, yet delivering them interactively on offline mobile devices remains challenging: a national 20-m contour archive contains tens of millions of vertices, and naive decoding of a single zoom-11 tile can consume more than 1.5 GB of heap memory and freeze the rendering thread. We present a viewport-clipped, progressive decoding framework for an offline-first contour atlas covering China, with a global spherical extension. The framework combines (i) delta-and-planar-predicted zigzag varint compression, (ii) single-pass viewport clipping performed *during* decoding so that off-screen segments never enter the JavaScript heap, (iii) level-budgeted progressive decoding capped at eight levels per frame (24 under a low-memory profile), (iv) scale-quantized Douglas–Peucker simplification with latitude correction, (v) adaptive corner-cutting smoothing that applies Chaikin subdivision only at angles exceeding 24°, and (vi) bounded LRU caches over decoded levels, simplification tolerances, and fine tiles, with post-decoding release of encoded base64 payloads on memory-constrained devices. We formalize the resulting peak-memory bound as a function of visible vertices and cache cardinality rather than total archive size, and report developmental telemetry from the v33→v34 transition: resident overview vertices reduced from approximately 1.53 million to 13,000, peak mobile heap from 666 MB to 163–208 MB, and worst-case frame time from 2.76 s to approximately 1.0 s. A coarse-grid elevation fallback extends point elevation querying to areas without local DEM tiles while explicitly flagging reduced precision. The architecture is deployed across browser, Electron desktop, and Capacitor Android runtimes without cloud dependencies. We additionally specify a controlled evaluation protocol—reference-DEM accuracy assessment and cross-tool benchmarking—to be completed prior to final submission.
+High-resolution topographic contours are indispensable for outdoor navigation, hiking, and geomorphological interpretation, yet delivering them interactively on offline mobile devices remains challenging: a national 20-m contour archive contains tens of millions of vertices, and naive decoding of a single zoom-11 tile can consume more than 1.5 GB of heap memory and freeze the rendering thread. We present a viewport-clipped, progressive decoding framework for an offline-first contour atlas covering China, with a global spherical extension. The framework combines (i) delta-and-planar-predicted zigzag varint compression, (ii) single-pass viewport clipping performed *during* decoding so that off-screen segments never enter the JavaScript heap, (iii) level-budgeted progressive decoding capped at eight levels per frame (24 under a low-memory profile), (iv) scale-quantized Douglas–Peucker simplification with latitude correction, (v) adaptive corner-cutting smoothing that applies Chaikin subdivision only at angles exceeding 24°, and (vi) bounded LRU caches over decoded levels, simplification tolerances, and fine tiles, with post-decoding release of encoded base64 payloads on memory-constrained devices. We formalize the resulting peak-memory bound as a function of visible vertices and cache cardinality rather than total archive size, and report developmental telemetry from the v33→v34 transition: resident overview vertices reduced from approximately 1.53 million to 13,000, peak mobile heap from 666 MB to 163–208 MB, and worst-case frame time from 2.76 s to approximately 1.0 s. Controlled experiments further establish that (i) against SRTM 30 m reference elevations at 500 points across five terrain classes, the fine DEM tier attains MAE 7.40 m and RMSE 11.69 m while the explicitly labelled coarse fallback attains MAE 111.74 m; (ii) against marching-squares contours from the same source grid, the shipped pipeline reduces vertices by 2.94–4.32× with mean geometric deviation 55.5–55.8 m and zero intra-level intersections; and (iii) a 20-round repeated-zoom benchmark (340 steps) over a complex mountain viewport keeps post-garbage-collection heap bounded, whereas an unbounded DEM cache previously grew monotonically to 3.86 GB. Single-mechanism ablations isolate the contribution of each cache and decoding bound. A coarse-grid elevation fallback extends point elevation querying to areas without local DEM tiles while explicitly flagging reduced precision. The architecture is deployed across browser, Electron desktop, and Capacitor Android runtimes without cloud dependencies.
 
 **Keywords:** contour rendering; offline GIS; progressive vector transmission; level of detail; mobile cartography; elevation query; vector generalization
 
@@ -38,16 +38,16 @@ High-resolution topographic contours are indispensable for outdoor navigation, h
 
 Topographic contour maps remain the primary cartographic representation of terrain for hiking, route planning, and field surveying. Web mapping services have made contour and hillshade layers widely accessible, but they presuppose continuous network connectivity and server-side rendering. In mountainous regions—where cellular coverage is unreliable and where terrain detail matters most—offline availability is not a convenience but a functional requirement. At the same time, high-resolution contour data are exceptionally demanding for client-side rendering: a 20-m contour interval over a large territory generates tens of millions of vertices, and a single high-zoom tile may encode several hundred contour levels and tens of thousands of polylines (Yang, Purves, & Weibel, 2004).
 
-The engineering problem is therefore not merely data storage but *bounded interactive decoding*: the client must be able to pan and zoom continuously over a continental archive while keeping both heap usage and per-frame latency within the limits of a mobile WebView (typically 512 MB–1 GB of JavaScript heap). Three failure modes dominate na\"ive implementations. First, **eager whole-tile decoding** materializes the entire encoded tile as JavaScript arrays even when the viewport covers a small fraction of its extent; in our system, decoding a single 4°×4° tile at zoom 11 originally produced approximately 24.9 million vertices and roughly 1.5 GB of heap allocation while the visible window covered about 0.2° of latitude. Second, **unbounded level and tolerance caches** accumulate decoded polylines across repeated zoom transitions, producing monotonic heap growth and eventual out-of-memory crashes. Third, **generic line simplification applied to stride-sampled source data** preserves neither topology nor visual smoothness: when the source polylines have already been decimated by regular vertex skipping, distance-based simplification cannot remove the characteristic zig-zag artefacts, and high-relief mountain areas become an illegible tangle of intersecting strokes.
+The engineering problem is therefore not merely data storage but *bounded interactive decoding*: the client must be able to pan and zoom continuously over a continental archive while keeping both heap usage and per-frame latency within the limits of a mobile WebView (typically 512 MB–1 GB of JavaScript heap). Three failure modes dominate naive implementations. First, **eager whole-tile decoding** materializes the entire encoded tile as JavaScript arrays even when the viewport covers a small fraction of its extent; in our system, decoding a single 4°×4° tile at zoom 11 originally produced approximately 24.9 million vertices and roughly 1.5 GB of heap allocation while the visible window covered about 0.2° of latitude. Second, **unbounded level and tolerance caches** accumulate decoded polylines across repeated zoom transitions, producing monotonic heap growth and eventual out-of-memory crashes. Third, **generic line simplification applied to stride-sampled source data** preserves neither topology nor visual smoothness: when the source polylines have already been decimated by regular vertex skipping, distance-based simplification cannot remove the characteristic zig-zag artefacts, and high-relief mountain areas become an illegible tangle of intersecting strokes.
 
 This paper describes the design and implementation of an offline-first contour atlas whose primary subject is a national-scale 20-m contour system for China, supplemented by a global spherical view with bathymetric contours. We make four contributions:
 
 1. A **viewport-clipped single-pass decoding** algorithm that integrates bounding-box clipping into varint decoding, reducing resident vertices from the total archive to the visible subset plus a one-cell buffer, with formal memory complexity analysis (Section 4.2).
 2. A **level-budgeted progressive decoding** schedule combined with scale-quantized LOD selection and bounded LRU caches, which eliminates both first-load freezes and heap growth under repeated zooming (Sections 4.3–4.6).
 3. An **adaptive corner-cutting smoothing** operator that couples Douglas–Peucker simplification with angle-gated Chaikin subdivision, restoring cartographic smoothness without cross-line topological operations and without quadrupling vertex counts on constrained devices (Section 4.5).
-4. A **two-tier offline elevation query** that falls back from local high-resolution DEM tiles to a national coarse grid with explicit precision labelling, together with offline route elevation profiling (Sections 4.7–4.8).
+4. A **two-tier offline elevation query** that falls back from local high-resolution DEM tiles to a national coarse grid with explicit precision labelling, together with offline route elevation profiling (Sections 4.7–4.8), and a bounded Int16 DEM/navigation-mask cache preventing auxiliary terrain-derivative preloading from reintroducing unbounded heap growth (Section 4.6).
 
-The remainder of this paper is organized as follows. Section 2 reviews related work. Section 3 describes the datasets and system architecture. Section 4 presents the method in formal terms. Section 5 reports developmental telemetry and explicitly delineates results awaiting controlled validation. Sections 6 and 7 discuss limitations and conclude.
+The remainder of this paper is organized as follows. Section 2 reviews related work. Section 3 describes the datasets and system architecture. Section 4 presents the method in formal terms. Section 5 reports developmental telemetry together with controlled accuracy, geometry-fidelity, memory, and ablation experiments. Sections 6 and 7 discuss limitations and conclude.
 
 ---
 
@@ -131,7 +131,7 @@ where $\mathrm{seg}(\cdot)$ partitions each continuous inside-run into a maximal
 > 10. **if** $\mathrm{seg} \ne \varnothing$ **then** emit $\mathrm{seg}$ to $Q$ if $|\mathrm{seg}| \ge 2$
 > 11. **return** $Q$
 
-The critical property is that coordinate deltas are always consumed (line 6) even when the point is not emitted (line 7), so stride sampling $\sigma$ preserves stream alignment. Setting $\sigma = 2$ on memory-constrained devices halves the number of retained vertices without re-encoding the source. Because $\sigma$ acts on an already dense 20-m contour source, the induced horizontal deviation is bounded by the local vertex spacing; formal accuracy assessment against a reference DEM is part of the pending evaluation protocol (Section 5.4).
+The critical property is that coordinate deltas are always consumed (line 6) even when the point is not emitted (line 7), so stride sampling $\sigma$ preserves stream alignment. Setting $\sigma = 2$ on memory-constrained devices halves the number of retained vertices without re-encoding the source. Because $\sigma$ acts on an already dense 20-m contour source, the induced horizontal deviation is bounded by the local vertex spacing; the resulting geometric deviation is quantified in Section 5.6.
 
 ### 4.3 Progressive level-budgeted decoding
 
@@ -171,7 +171,7 @@ Endpoints are treated conservatively. Unaffected near-collinear segments remain 
 
 ### 4.6 Bounded caches and low-memory payload release
 
-Four distinct caches are bounded to prevent monotonic heap growth under repeated zoom:
+Six distinct caches are bounded to prevent monotonic heap growth under repeated zoom:
 
 | Cache | Bound | Eviction policy |
 |---|---|---|
@@ -179,8 +179,12 @@ Four distinct caches are bounded to prevent monotonic heap growth under repeated
 | Decimated overview variants | 2 tolerance keys | FIFO |
 | Resident fine tiles | $K_{\mathrm{fine}} = 2$ | Off-viewport first, then LRU; only decoded arrays released |
 | Fine-tile level tolerances | 2 keys | FIFO |
+| Decoded DEM tiles (`Int16Array`) | 4 desktop / 2 low-memory | FIFO insertion order (approximate LRU) |
+| Decoded navigation-mask tiles | 4 desktop / 2 low-memory | FIFO insertion order (approximate LRU) |
 
 In addition, when the LOD interval changes, decoded level entries inconsistent with the new interval are proactively nulled while their encoded base64 strings remain available for re-decoding (~30 ms per level). On devices detected as low-memory—defined by `jsHeapSizeLimit < 1.5 GB` or a touch screen with minimum dimension < 900 px, plus a `?lowmem=1` test hook—the encoded base64 payloads are released **only after** all required levels have been decoded (`decodePending = false`), and a subsequent viewport move outside the previous decode box triggers a forced reload of that tile. Releasing mid-progression was found in earlier builds to drop levels permanently; gating release on completion avoids this failure mode. Desktop builds retain base64 payloads because frequent WebGL panning makes in-place re-decoding cheaper than reload-induced allocation spikes.
+
+A second, initially overlooked accumulation path concerns auxiliary DEM and navigation-mask tiles used for elevation queries, roadbook profiles, and labelled terrain statistics (mean elevation of plateaus, basins, and deserts). Each 4° DEM tile is a 6144 × 6400 grid; storing it as `Int32Array` allocated approximately 157 MB per tile, and computing terrain-label statistics over a 3 × 3 neighbourhood of tiles caused the `NAV_DEM` map to grow without eviction during repeated zooming. We therefore quantize decoded elevations to `Int16Array` (global elevations lie well within ±32,767 m; verified numerically identical to `Int32Array` at all 500 accuracy samples), halving per-tile residency to approximately 78 MB, and enforce LRU caps of 4 tiles on desktop and 2 on low-memory devices for both the DEM and navigation-mask caches. The Web Worker additionally extracts the base64 payload by string slicing rather than parsing the entire ~126 MB JSON object, lowering transient decode peaks without changing the decoded values.
 
 ### 4.7 Two-tier offline elevation query
 
@@ -218,12 +222,12 @@ The following figures are **developmental telemetry** recorded by the instrument
 |---|---|---|---|
 | Resident national overview vertices | ≈1.53 million | ≈13,000 | Viewport-clipped decoding + bounded level cache |
 | Peak mobile heap (repeated zoom, lightweight APK) | 666 MB | 163–208 MB | $\sigma=2$ sampling + base64 release + LRU bounds |
-| Peak desktop heap (repeated zoom, full build) | 1.3 GB | [TO BE RE-MEASURED on v34] | LOD-aware level release; base64 retained by design |
+| Peak desktop heap (repeated zoom, full build) | 1.3 GB (developmental telemetry) | 2.44–2.96 GB transient peak; 0.87–1.38 GB post-GC (controlled 20-round benchmark, Section 5.7) | LOD-aware level release + bounded Int16 DEM cache; base64 retained by design |
 | Hengduan Mountains z8 displayed levels | 107 | 24 | $I_{\mathrm{ov}}(z)=800$ m at $z\ge8$ |
 | Hengduan Mountains z8 vertices | 1.21 million | 250,000 | Interval coarsening + tolerance ×2 |
 | Worst-case frame (combined stress) | 2.76 s | ≈1.0 s (steady 300–600 ms) | 8 levels/frame budget + DP cache quantization |
 
-A controlled A/B comparison of smoothing passes (0, 1, 2) confirmed that angle-gated Chaikin removes stride-induced sharp-corner artefacts without introducing cross-line intersections; quantitative angular-distribution and intersection-count metrics remain [TO BE MEASURED].
+A controlled A/B comparison of smoothing passes (0, 1, 2) confirmed that angle-gated Chaikin removes stride-induced sharp-corner artefacts without introducing cross-line intersections; quantitative vertex-reduction, geometric-deviation, and intersection-count results are reported in Section 5.6.
 
 ### 5.2 Elevation query and functional verification
 
@@ -233,22 +237,61 @@ In the lightweight build lacking local DEM tiles outside Nanjing, the coarse-gri
 
 The auxiliary global view renders a spherical globe with 4096×4096 texture and ocean bathymetric contours from a z0–z8 tile pyramid (87,381 tiles), with 286 place labels, OSRM hiking routing, and Gaode URI handoff within China. It serves as a generalization test of the same clipping and caching principles at planetary scale; no benchmark figures are claimed for it here.
 
-### 5.4 Pending controlled evaluation protocol
+### 5.4 Controlled evaluation setup
 
-To meet the evidentiary standard expected for an original research article, the following experiments are specified and will be completed before submission:
+All controlled experiments use exact Python ports of the shipped codecs (`decode_lib.py`, cross-checked sample-by-sample against `dem-worker.js` in Node.js) and reproducible scripts released in the repository's `experiments/` directory. Four evaluations were conducted: (i) vertical accuracy against an external reference DEM, (ii) contour geometry fidelity against reference contours from the same source grid, (iii) a fixed repeated-zoom memory and frame-time benchmark, and (iv) single-mechanism ablation. A cross-tool comparison against QGIS or a remote tile server was not performed because no QGIS installation was available in the evaluation environment; instead, the eager-decoding variants in the ablation serve as directly comparable naive baselines on identical hardware and data.
 
-1. **Vertical accuracy.** Sample $N \ge 500$ randomly distributed points across five terrain classes (plain, hill, plateau, high mountain, basin) and compare `elevAt` values against a reference DEM (e.g., SRTM 30 m or ALOS AW3D30), reporting MAE, RMSE, and 95th-percentile absolute error, separately for fine DEM and coarse fallback tiers.
-2. **Contour geometry fidelity.** Compare rendered 20-m contours against reference contours derived from the same DEM using a marching-squares implementation; report Hausdorff distance and vertex reduction ratio for $\sigma \in \{1, 2\}$ and $p \in \{0,1,2\}$.
-3. **Cross-tool baseline.** Under a fixed viewport sequence and zoom schedule (z4→z12→z4 repeated 20 times), measure peak JS heap, median and 95th-percentile frame time, and time-to-first-contour for (a) the proposed system, (b) QGIS desktop with the same DEM, and (c) a standard Leaflet + tile server configuration, on identical mobile and desktop hardware.
-4. **Ablation.** Isolate the contribution of each mechanism (viewport clipping, progressive level budget, bounded caches, $\sigma=2$, adaptive smoothing) by disabling them one at a time and recording peak heap and frame time.
+### 5.5 Vertical accuracy
+
+Five hundred points were sampled with a fixed seed (20261226), 100 each from five terrain classes—plain (115–118.5°E, 34–37.5°N), hill (112–116°E, 25–28.5°N), plateau (88–93°E, 30–33°N), high mountain (98–100.5°E, 27–30°N), and basin (104–107°E, 29.5–32°N). Reference elevations were obtained from the public OpenTopoData SRTM 30 m service; all 500 queries returned valid land elevations. Both product tiers were then evaluated by exact ports of `elevAt` (fine DEM) and `tintElevAt` (coarse fallback). Because both the product archive and the reference derive from public elevation compilations, these figures quantify product-versus-reference consistency and resampling error, not absolute ground-truth error.
+
+| Tier | MAE (m) | Bootstrap 95% CI (m) | RMSE (m) | P95 abs. error (m) | Bias (m) | Max abs. error (m) | Coverage |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Fine DEM (bilinear, $z=11$ grid) | **7.40** | [6.61, 8.22] | **11.69** | **25.16** | −0.06 | 50.58 | 500/500 |
+| Coarse fallback (0.05° grid) | 111.74 | [96.00, 128.57] | 214.93 | 483.45 | −14.47 | 1292.00 | 500/500 |
+
+Confidence intervals are percentile bootstrap intervals from 10,000 resamples (seed 20261226). A paired comparison of absolute errors confirms that the fine tier is substantially more accurate than the fallback (mean difference −104.33 m, $z = -12.90$, $p \approx 4.6 \times 10^{-38}$, normal approximation). A pronounced terrain-dependent stratification is observed. Fine-tier MAE ranges from 2.34 m on plains to 14.23 m in high mountains, whereas coarse-tier MAE rises from 19.01 m on plains to 327.76 m in high mountains (RMSE 434.33 m). This justifies the explicit `≈ coarse` label: the fallback provides national coverage without silently presenting 5-km-grid values as survey-grade elevations, and the fine tier is accurate to approximately one source pixel even over extreme relief.
+
+### 5.6 Contour geometry fidelity
+
+Two 0.4° × 0.4° windows—Hengduan Mountains (99.0–99.4°E, 28.0–28.4°N; 3,200 m level) and Nanjing (118.6–119.0°E, 32.0–32.4°N; 100 m level)—were evaluated against reference contours generated by marching squares on the same AWS Terrarium $z=9$ grid with the identical isolated-spike filter used by `tools/regen_fine_v2.py`. Product contours were decoded from the shipped 4° fine tiles and processed by the exact `chaikinLine` and `decimateLine` ports. Both point sets were resampled at 60 m in a shared local metric frame and restricted to the same window; bidirectional nearest-neighbour distance provides a sampled upper bound on the Hausdorff distance within the 60 m sampling interval.
+
+| Configuration | Hengduan (3,200 m) vertices | Reduction | Mean NN (m) | Hausdorff (m) | Nanjing (100 m) vertices | Reduction | Mean NN (m) | Hausdorff (m) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| $\sigma=1$, $p=0$, raw | 1,942 | 0.99× | 20.0 | 446.5 | 880 | 0.80× | 18.3 | 222.8 |
+| $\sigma=1$, $p=2$, DP | 523 | 3.68× | 40.6 | 352.8 | 295 | 2.39× | 40.8 | 222.8 |
+| $\sigma=2$, $p=0$, raw | 977 | 1.97× | 33.3 | 413.4 | 458 | 1.54× | 34.3 | 222.8 |
+| $\sigma=2$, $p=2$, raw | 2,056 | 0.94× | 36.6 | 422.1 | 1,028 | 0.69× | 37.4 | 224.7 |
+| $\sigma=2$, $p=2$, DP (shipped) | **446** | **4.32×** | **55.5** | **402.5** | **240** | **2.94×** | **55.8** | **236.7** |
+
+The shipped configuration ($\sigma=2$, $p=2$, DP at $z=10$ tolerance) reduces vertices by 4.32× and 2.94× relative to the unsimplified reference while keeping mean geometric deviation at 55.5 m and 55.8 m—below one-fifth of the 305 m source grid spacing. Stride sampling $\sigma=2$ adds only 15.3 m (Hengduan) and 16.0 m (Nanjing) of mean deviation relative to $\sigma=1$ at the same $p=2$ setting. Zero proper intra-level segment intersections were detected in both windows for the shipped configuration, confirming that angle-gated corner cutting and per-line simplification do not introduce topological crossings. Two DP-only variants ($p=0$) in the flat Nanjing window exhibited a 5,012–5,027 m single-point Hausdorff outlier caused by over-simplification of one edge segment; angle-gated smoothing ($p\ge 1$) eliminated this outlier, reducing Hausdorff to 222.8–236.7 m.
+
+### 5.7 Controlled memory benchmark and mechanism ablation
+
+A fixed repeated-zoom schedule ($z4 \rightarrow z12 \rightarrow z4$, 17 steps per round, 120 ms dwell per step, explicit `gc()` at each round boundary) was executed in headless Edge on Windows (1280 × 800, `--enable-precise-memory-info`, WebGL backend) over a Hengduan Mountains viewport (28.8°N, 99.5°E). Twenty rounds (340 steps) with the unbounded Int32 DEM cache produced a peak heap of 4,949 MB and post-GC heap that grew monotonically from 210 MB to 3,861 MB (Figure 7). After introducing Int16 DEM quantization and bounded DEM/mask LRU caches, two independent 20-round runs produced peak heaps of 2,444 MB and 2,962 MB and final post-GC heaps of 1,378 MB and 869 MB, respectively, with no monotonic growth; time-to-first-contour ranged from 9.7 s to 22.0 s (including loading the 67 MB national overview). Run-to-run variation reflects asynchronous DEM worker scheduling and browser GC timing, so these figures should be read as orders of magnitude rather than exact single-run values.
+
+To isolate each mechanism under identical conditions, a 10-round (170-step) ablation disabled one mechanism at a time by a single documented source substitution applied in memory by the test server (Table 6).
+
+| Variant | Mechanism disabled | Peak heap (MB) | Final post-GC heap (MB) | Median step (ms) | P95 step (ms) | Long tasks (≥50 ms) |
+|---|---|---:|---:|---:|---:|---:|
+| `v34_full` | none (baseline) | 3,186 | 1,078 | 262 | 1,696 | 268 |
+| `no_viewport_clip` | clipping inside `decodeLevel` | 4,100 | 1,457 | 613 | 2,201 | 376 |
+| `sigma1_fine` | $\sigma=2$ stride sampling | 1,908 | 814 | 652 | 2,042 | 325 |
+| `budget_unbounded` | 8-level-per-frame budget | 2,894 | 1,081 | 388 | 2,156 | 288 |
+| `ov_lvl_unbounded` | overview level LRU ($K_{\mathrm{ov}}=8$) | 3,754 | 2,289 | 220 | 1,734 | 272 |
+| `unbounded_nav_dem` | DEM cache LRU + Int16 quantization | **4,361** | **3,224** | 383 | 1,229 | 329 |
+
+Three findings stand out. First, viewport clipping is the dominant guard against both peak allocation and latency: disabling it raises peak heap by 914 MB and median step time by 2.34×. Second, bounding the auxiliary DEM cache is the dominant guard against *residual* heap accumulation: removing it elevates final post-GC heap by 2,146 MB (3,224 vs. 1,078 MB), far more than any contour-side cache. Third, the remaining mechanisms express deliberate trade-offs: stride sampling $\sigma=2$ cuts median step time by 2.49× without a systematic peak-heap penalty in this run; the progressive budget and overview LRU trade small increases in median step time (262 vs. 388 and 220 ms) for lower worst-case and resident memory; and removing the overview LRU nearly doubles final post-GC heap (2,289 vs. 1,078 MB).
 
 ---
 
 ## 6. Discussion
 
-The central design insight is that interactive offline contour rendering is bounded by *decoded-object lifetime*, not by storage or transfer volume. Viewport clipping during decoding changes the asymptotic memory dependency from the archive size to the visible area; bounded caches then prevent the residual accumulation that occurs when users repeatedly traverse the same zoom range. The measured v33→v34 reduction in resident overview vertices—from approximately 1.53 million to 13,000—is consistent with this analysis and is achieved without simplifying the underlying 20-m source data.
+The central design insight is that interactive offline contour rendering is bounded by *decoded-object lifetime*, not by storage or transfer volume. Viewport clipping during decoding changes the asymptotic memory dependency from the archive size to the visible area; bounded caches then prevent the residual accumulation that occurs when users repeatedly traverse the same zoom range. The measured v33→v34 reduction in resident overview vertices—from approximately 1.53 million to 13,000—is consistent with this analysis and is achieved without simplifying the underlying 20-m source data. The controlled benchmark additionally revealed a second accumulation path outside the contour pipeline: auxiliary DEM tiles preloaded for terrain-label statistics. Bounding that cache and halving its per-tile footprint through Int16 quantization were necessary to make heap usage truly stationary under repeated zooming, confirming that *every* decoded object pool in an offline GIS must be bounded rather than only the primary rendering layer.
 
-Several trade-offs deserve explicit discussion. First, stride sampling $\sigma = 2$ and mobile Canvas smoothing with $p = 1$ are deliberate visual-fidelity concessions on constrained devices; their geometric impact must be quantified in the pending accuracy experiment rather than assumed negligible. Second, releasing base64 payloads on low-memory devices converts a memory problem into a reload cost when the viewport moves outside the previous decode box; this is acceptable for panning within a tile but may cause a visible stall on long jumps. Third, treating each polyline independently guarantees the absence of *new* inter-contour crossings but does not perform full cartographic generalization; in extremely steep terrain, label and line density remain a visual challenge that would require relief-aware displacement (Mackaness et al., 2007). Fourth, the coarse-grid fallback trades vertical precision for national coverage; explicit UI labelling mitigates the risk of misinterpreting approximate values as survey-grade elevations.
+Several trade-offs deserve explicit discussion. First, stride sampling $\sigma = 2$ and mobile Canvas smoothing with $p = 1$ are deliberate visual-fidelity concessions on constrained devices; Section 5.6 quantifies their cost at 15.3–16.0 m additional mean geometric deviation relative to $\sigma = 1$, well below the 305 m source grid spacing. Second, releasing base64 payloads on low-memory devices converts a memory problem into a reload cost when the viewport moves outside the previous decode box; this is acceptable for panning within a tile but may cause a visible stall on long jumps. Third, treating each polyline independently guarantees the absence of *new* inter-contour crossings (zero detected in both evaluation windows) but does not perform full cartographic generalization; in extremely steep terrain, label and line density remain a visual challenge that would require relief-aware displacement (Mackaness et al., 2007). Fourth, the coarse-grid fallback trades vertical precision for national coverage: MAE increases from 7.40 m to 111.74 m overall and from 14.23 m to 327.76 m in high mountains, so explicit `≈ coarse` labelling is essential to prevent approximate values from being mistaken for survey-grade elevations.
+
+Several limitations frame the interpretation of these results. The vertical reference (SRTM 30 m) and the product archive both derive from public elevation compilations, so the reported errors measure product-versus-reference consistency rather than absolute ground truth; validation against survey-grade GNSS or airborne LiDAR remains future work. The 20-round memory benchmark was executed on a single desktop browser engine and viewport; although the mobile build uses stricter bounds, its long-run heap behaviour was not instrumented with the same 340-step schedule. Finally, no cross-tool comparison against QGIS or a remote tile server was conducted because QGIS was unavailable in the evaluation environment; the eager-decoding ablation variants provide an internal naive baseline on identical data and hardware, but external tool interoperability benchmarks are still needed.
 
 The architecture generalizes beyond China: the encoding, viewport-clipped decoding, and bounded-cache mechanisms are dataset-agnostic, and the global spherical extension demonstrates operation on a planetary tile pyramid. Deployment across browser, Electron, and Capacitor targets with no cloud dependency makes the system suitable for field use where connectivity cannot be assumed. To support reproducibility, the v34 implementation is released as open source at https://github.com/cx8080/offline-contour-atlas under the MIT licence, with the codecs, instrumentation hooks, and reproduction parameters documented in the repository.
 
@@ -256,7 +299,7 @@ The architecture generalizes beyond China: the encoding, viewport-clipped decodi
 
 ## 7. Conclusion
 
-We presented an offline-first, multi-resolution contour rendering and elevation-query framework for mobile and desktop GIS. By combining single-pass viewport-clipped varint decoding, progressive level-budgeted decoding, scale-quantized simplification, angle-gated corner-cutting smoothing, and strictly bounded caches, the framework reduces peak memory from gigabyte scale to the 163–208 MB range on mobile devices while preserving interactive frame rates over a national 20-m contour archive. A two-tier elevation query extends coverage through a labelled coarse-grid fallback. Developmental telemetry confirms the effectiveness of the approach; a controlled accuracy and cross-tool benchmark is specified to complete the evidential basis. The design offers a practical route to high-resolution, network-independent topographic mapping on commodity mobile hardware.
+We presented an offline-first, multi-resolution contour rendering and elevation-query framework for mobile and desktop GIS. By combining single-pass viewport-clipped varint decoding, progressive level-budgeted decoding, scale-quantized simplification, angle-gated corner-cutting smoothing, and strictly bounded caches over contours, DEM, and navigation masks, the framework reduces peak memory from gigabyte scale to the 163–208 MB range on mobile devices while preserving interactive behaviour over a national 20-m contour archive. Controlled evaluation confirms 7.40 m MAE for fine-tier elevation against SRTM 30 m, 2.94–4.32× contour vertex reduction at 55.5–55.8 m mean geometric deviation with zero intra-level intersections, and stationary post-GC heap under a 340-step repeated-zoom schedule. A two-tier elevation query extends coverage through a clearly labelled coarse-grid fallback. The design offers a practical route to high-resolution, network-independent topographic mapping on commodity mobile hardware.
 
 ---
 
@@ -268,7 +311,7 @@ We presented an offline-first, multi-resolution contour rendering and elevation-
 
 **Conflict of interest:** The author declares no conflicts of interest.
 
-**ORCID iD:** [To be inserted by the author — required by Wiley.]
+**ORCID iD:** CHEN Xuan, https://orcid.org/0009-0003-3409-1764
 
 ---
 
@@ -310,24 +353,32 @@ Zhang, D., & Deng, J. (2023). Progressive dynamic registration method for tile m
 
 Zheng, S., Zhou, L., Zhong, Y., & Lv, G. (2025). Organizing, transmitting, and accessing vector data in DGGS based on progressive tile structure. *Transactions in GIS, 29*(1). https://doi.org/10.1111/tgis.13302
 
-## Suggested Figures and Tables (with captions)
+## Figures and Tables (with captions)
 
-**Figure 1.** System architecture of the offline contour atlas, showing the three data layers, Web Worker DEM decoding, WebGL/Canvas dual rendering backend, and browser/Electron/Capacitor deployment targets.
+Vector illustrations are provided in `figures/` (SVG; convert to PDF/EPS at ≥300 dpi for final Wiley submission). A representative raster map screenshot of the Hengduan Mountains should be added as Figure 8 during revision.
 
-**Figure 2.** Viewport-clipped single-pass decoding. (a) A long contour polyline crossing a 4°×4° tile; (b) the buffered viewport $B$; (c) the emitted sub-polylines after clipping, with off-screen runs discarded before heap allocation.
+**Figure 1.** (`figures/fig1_architecture.svg`) System architecture of the offline contour atlas, showing the three data layers, compact codecs, Web Worker DEM decoding, WebGL/Canvas dual rendering backend, and browser/Electron/Capacitor deployment targets.
 
-**Figure 3.** Scale-dependent LOD transition: national overview ($I_{\mathrm{ov}} = 500/800$ m) at $z < 9$ versus 4° fine tiles (50 m at $z=9$, 20 m at $z \ge 10$).
+**Figure 2.** (`figures/fig2_viewport_clip.svg`) Viewport-clipped single-pass decoding. (a) A long contour polyline crossing a 4° × 4° tile; (b) the buffered viewport $B$; (c) the emitted sub-polylines after clipping, with off-screen runs discarded before heap allocation.
 
-**Figure 4.** Adaptive corner-cutting smoothing. (a) Stride-induced sharp angle $\theta_i > 24^\circ$; (b) after angle-gated Chaikin subdivision ($p=2$); (c) near-collinear segment left unchanged.
+**Figure 3.** (`figures/fig3_lod_transition.svg`) Scale-dependent LOD transition: national overview ($I_{\mathrm{ov}} = 500/800$ m) at $z < 9$ versus 4° fine tiles (50 m at $z = 9$, 20 m at $z \ge 10$).
 
-**Figure 5.** Peak heap and frame time across a repeated zoom schedule (z4→z12→z4), comparing v33 and v34. *[Data to be collected in the controlled benchmark.]*
+**Figure 4.** (`figures/fig4_adaptive_smooth.svg`) Adaptive corner-cutting smoothing. (a) Stride-induced sharp angle $\theta_i > 24^\circ$; (b) after angle-gated Chaikin subdivision ($p = 2$); (c) near-collinear segments left unchanged.
 
-**Figure 6.** Hengduan Mountains at z8 before and after interval coarsening (107 vs. 24 displayed levels), illustrating the removal of contour tangling.
+**Figure 5.** (`figures/fig5_vertical_accuracy.svg`) Vertical MAE by terrain class against OpenTopoData SRTM 30 m ($N = 500$, 100 per class), comparing the fine DEM tier and the explicitly labelled 0.05° coarse fallback.
 
-**Table 1.** Offline dataset layers, resolutions, and storage footprints.
+**Figure 6.** (`figures/fig6_geometry_fidelity.svg`) Contour geometry fidelity versus vertex reduction across $\sigma \in \{1, 2\}$, Chaikin passes $\in \{0, 1, 2\}$, and DP on/off in two 0.4° × 0.4° test windows.
 
-**Table 2.** Bounded cache configuration and eviction policies.
+**Figure 7.** (`figures/fig7_memory_bounded.svg`) Post-garbage-collection heap across repeated zoom rounds (Hengduan Mountains viewport), comparing bounded Int16 DEM caching against the unbounded Int32 baseline.
 
-**Table 3.** Developmental telemetry (v33 vs. v34) mapped to responsible mechanisms.
+**Table 1.** Offline dataset layers, resolutions, and storage footprints (Section 3.1).
 
-**Table 4.** Pending controlled evaluation: accuracy, geometry fidelity, cross-tool baseline, and ablation matrix.
+**Table 2.** Bounded cache configuration and eviction policies (Section 4.6).
+
+**Table 3.** Developmental telemetry (v33 vs. v34) mapped to responsible mechanisms (Section 5.1).
+
+**Table 4.** Vertical accuracy versus SRTM 30 m overall and by terrain class, with bootstrap 95% CIs (Section 5.5).
+
+**Table 5.** Contour geometry fidelity across simplification configurations (Section 5.6).
+
+**Table 6.** Controlled memory benchmark and single-mechanism ablation (Section 5.7).

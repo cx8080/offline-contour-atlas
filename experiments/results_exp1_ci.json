@@ -1,0 +1,108 @@
+{
+  "bootstrap_replicates": 10000,
+  "seed": 20261226,
+  "overall": {
+    "fine": {
+      "MAE": 7.4,
+      "MAE_CI95": [
+        6.61,
+        8.22
+      ]
+    },
+    "coarse": {
+      "MAE": 111.74,
+      "MAE_CI95": [
+        96.0,
+        128.57
+      ]
+    }
+  },
+  "by_class": {
+    "plain": {
+      "fine": {
+        "MAE": 2.34,
+        "MAE_CI95": [
+          1.63,
+          3.17
+        ]
+      },
+      "coarse": {
+        "MAE": 19.01,
+        "MAE_CI95": [
+          11.21,
+          28.44
+        ]
+      }
+    },
+    "hill": {
+      "fine": {
+        "MAE": 7.11,
+        "MAE_CI95": [
+          5.52,
+          8.93
+        ]
+      },
+      "coarse": {
+        "MAE": 55.0,
+        "MAE_CI95": [
+          42.88,
+          68.54
+        ]
+      }
+    },
+    "plateau": {
+      "fine": {
+        "MAE": 6.23,
+        "MAE_CI95": [
+          4.85,
+          7.75
+        ]
+      },
+      "coarse": {
+        "MAE": 106.7,
+        "MAE_CI95": [
+          85.91,
+          128.87
+        ]
+      }
+    },
+    "high_mountain": {
+      "fine": {
+        "MAE": 14.23,
+        "MAE_CI95": [
+          12.12,
+          16.45
+        ]
+      },
+      "coarse": {
+        "MAE": 327.76,
+        "MAE_CI95": [
+          273.78,
+          385.28
+        ]
+      }
+    },
+    "basin": {
+      "fine": {
+        "MAE": 7.1,
+        "MAE_CI95": [
+          5.53,
+          8.83
+        ]
+      },
+      "coarse": {
+        "MAE": 50.21,
+        "MAE_CI95": [
+          36.45,
+          67.34
+        ]
+      }
+    }
+  },
+  "paired_fine_vs_coarse": {
+    "mean_abs_error_difference_m": -104.33,
+    "z": -12.9,
+    "p_normal_approx": "4.55e-38",
+    "interpretation": "fine tier absolute error is significantly lower than coarse fallback"
+  }
+}

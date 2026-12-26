@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="300" viewBox="0 0 820 300">
+<rect width="820" height="300" fill="#ffffff"/>
+<style>text{font-family:Arial,Helvetica,sans-serif;fill:#111}.ax{stroke:#222;stroke-width:1.2}.grid{stroke:#ddd;stroke-width:0.8}.lbl{font-size:13px}.ttl{font-size:15px;font-weight:bold}.sm{font-size:11px}</style>
+<text x="50" y="60" class="lbl">(a) Stride-induced sharp angle θ &gt; 24°</text>
+<polyline fill="none" stroke="#d9534f" stroke-width="2.6" points="70,170 160,115 250,175 340,110 430,170"/>
+<circle cx="70" cy="170" r="4" fill="#d9534f"/>
+<circle cx="160" cy="115" r="4" fill="#d9534f"/>
+<circle cx="250" cy="175" r="4" fill="#d9534f"/>
+<circle cx="340" cy="110" r="4" fill="#d9534f"/>
+<circle cx="430" cy="170" r="4" fill="#d9534f"/>
+<text x="470" y="60" class="lbl">(b) Angle-gated Chaikin (p = 2)</text>
+<polyline fill="none" stroke="#2563a6" stroke-width="2.6" points="490.0,170.0 495.6,166.6 506.9,159.7 523.8,149.4 546.2,135.6 568.8,129.1 591.2,129.7 613.8,137.5 636.2,152.5 658.8,159.7 681.2,159.1 703.8,150.6 726.2,134.4 746.2,125.3 763.8,123.4 778.8,128.8 791.2,141.2 800.6,150.6 806.9,156.9 810.0,160.0"/>
+<text x="50" y="235" class="sm">Near-collinear segments (θ ≤ 24°) are left unsubdivided, limiting vertex inflation on constrained devices; each polyline is processed independently, so no new inter-contour crossings are introduced.</text>
+<text x="20" y="280" class="sm">Figure 4. Adaptive corner-cutting smoothing: angle-gated Chaikin subdivision applied only at sharp corners.</text>
+</svg>
