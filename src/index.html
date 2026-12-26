@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#10243a">
+<title>等高线地图 · 离线定位系统</title>
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="styles.css">
+<link rel="manifest" href="manifest.json">
+</head>
+<body>
+<div id="app">
+
+  <aside id="sidebar">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true">
+          <path d="M4 27c5-9 10-13 16-13s11 4 16 13" fill="none" stroke="currentColor" stroke-width="2" opacity=".45"/>
+          <path d="M4 31c5-9 10-13 16-13s11 4 16 13" fill="none" stroke="currentColor" stroke-width=".75"/>
+          <path d="M4 35c5-9 10-13 16-13s11 4 16 13" fill="none" stroke="currentColor" stroke-width="2.4"/>
+          <circle cx="20" cy="14" r="3.2" fill="#50e0c2"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <strong>等高线地形图</strong>
+        <span>Contour Atlas · 离线定位</span>
+      </div>
+      <button class="icon-btn sidebar-close" id="sidebarClose" title="收起侧栏">✕</button>
+    </div>
+
+    <nav class="nav-tabs" role="tablist">
+      <button class="nav-tab active" data-tab="layers" role="tab">图层</button>
+      <button class="nav-tab" data-tab="locate" role="tab">定位</button>
+      <button class="nav-tab" data-tab="nav" role="tab">导航</button>
+      <button class="nav-tab" data-tab="download" role="tab">数据包</button>
+      <button class="nav-tab" data-tab="settings" role="tab">设置</button>
+    </nav>
+
+    <div class="panel-scroll">
+
+      <!-- 图层面板 -->
+      <section class="panel active" id="panel-layers">
+        <div class="offline-banner" id="offlineBanner">
+          <span class="ob-icon">◉</span>
+          <span><b id="obTitle">离线就绪</b><small id="obSub">等高线与定位均可离线使用</small></span>
+        </div>
+
+        <div class="section-title">地图模式 <span class="hint">单选</span></div>
+        <div class="base-list" id="modeList">
+          <label class="base-item selected">
+            <input type="radio" name="mode" value="contour" checked>
+            <span class="base-swatch sw-ter"></span>
+            <span class="base-info"><b>等高线地形图</b><small>本地数据 · 完全离线</small></span>
+            <span class="check-dot"></span>
+          </label>
+          <label class="base-item">
+            <input type="radio" name="mode" value="normal">
+            <span class="base-swatch sw-vec"></span>
+            <span class="base-info"><b>高德地图</b><small>在线底图 · 免 Key</small></span>
+            <span class="check-dot"></span>
+          </label>
+          <label class="base-item">
+            <input type="radio" name="mode" value="overlay">
+            <span class="base-swatch sw-img"></span>
+            <span class="base-info"><b>等高线 + 高德</b><small>GCJ-02 精准叠加</small></span>
+            <span class="check-dot"></span>
+          </label>
+        </div>
+
+        <div class="section-title mt">在线底图类型 <span class="hint">高德免 Key</span></div>
+        <div class="base-list">
+          <label class="base-item selected" data-source="amap_vec">
+            <input type="radio" name="basesrc" value="amap_vec" checked>
+            <span class="base-swatch sw-vec"></span>
+            <span class="base-info"><b>高德矢量</b><small>道路、建筑、POI</small></span>
+            <span class="check-dot"></span>
+          </label>
+          <label class="base-item" data-source="amap_sat">
+            <input type="radio" name="basesrc" value="amap_sat">
+            <span class="base-swatch sw-img"></span>
+            <span class="base-info"><b>高德影像</b><small>卫星图 + 注记</small></span>
+            <span class="check-dot"></span>
+          </label>
+        </div>
+
+        <div class="section-title mt">等高线数据 <span class="hint">本地 · 全国 20m</span></div>
+        <button class="dl-card active" data-data="china">
+          <span class="dl-icon">◆</span>
+          <span><b>全国</b><small>20m 等高距 · 启动即载入 · 缩放自动抽稀</small></span>
+        </button>
+        <div class="zoom-note" id="dataInfo">全国精细矢量瓦片 · 20m 等高距 · 按视野加载</div>
+
+        <div class="section-title mt">叠加设置</div>
+        <label class="switch-row"><span><b>显示等高线</b><small>普通地图模式下可关闭</small></span><input type="checkbox" id="optContour" checked><i class="switch"></i></label>
+        <label class="switch-row"><span><b>地形要素</b><small>江河湖泊、沟渠、堤坝、沼泽、漫滩、泉、井</small></span><input type="checkbox" id="optTerrain" checked><i class="switch"></i></label>
+        <label class="switch-row"><span><b>全国范围加载地形要素</b><small>已默认开启；全国范围显示水系、桥隧渡口、泉井等</small></span><input type="checkbox" id="optTerrainNation" checked><i class="switch"></i></label>
+        <label class="switch-row"><span><b>高程标注</b><small>等高线海拔数值（放大后显示）</small></span><input type="checkbox" id="optLabel" checked><i class="switch"></i></label>
+        <label class="switch-row"><span><b>地名 / 山峰</b><small>紫金山、老山、泰山等</small></span><input type="checkbox" id="optPlace" checked><i class="switch"></i></label>
+        <label class="switch-row"><span><b>彩色分层设色</b><small>已默认开启；关=标准地形图（棕褐计曲线），开=按海拔着色</small></span><input type="checkbox" id="optColor" checked><i class="switch"></i></label>
+        <label class="switch-row"><span><b>透明高程底色</b><small>预生成高程+起伏底色，打开即用；不改等高线</small></span><input type="checkbox" id="optTint" checked><i class="switch"></i></label>
+        <div class="range-row">
+          <input type="range" id="tintOpacityRange" min="4" max="30" value="14">
+          <span id="tintOpacityVal" class="mono">26%</span>
+        </div>
+        <div class="range-row">
+          <input type="range" id="opacityRange" min="20" max="100" value="90">
+          <span id="opacityVal" class="mono">90%</span>
+        </div>
+        <div id="satOpacityRow" style="display:none">
+          <div class="switch-row" style="display:block;padding-bottom:2px"><span><b>卫星影像透明度</b><small>调低可淡化影像，等高线更清晰（仅卫星底图）</small></span></div>
+          <div class="range-row">
+            <input type="range" id="satOpacityRange" min="20" max="100" value="70">
+            <span id="satOpacityVal" class="mono">70%</span>
+          </div>
+        </div>
+
+        <div class="info-note">
+          <b>离线说明</b>：等高线、河流与定位引擎均内置本地，断网后可正常查看。高德在线底图需联网；叠加模式下自动使用 GCJ-02 数据，与高德底图精准对齐。
+        </div>
+      </section>
+
+      <!-- 定位面板 -->
+      <section class="panel" id="panel-locate">
+        <div class="locate-hero">
+          <div class="pulse-ring"><span></span></div>
+          <div>
+            <strong id="locStatus">尚未定位</strong>
+            <small id="locSubtitle">点击下方按钮开启实时定位</small>
+          </div>
+        </div>
+
+        <div class="data-grid">
+          <div class="data-cell"><span>纬度</span><b id="dLat" class="mono">—</b></div>
+          <div class="data-cell"><span>经度</span><b id="dLng" class="mono">—</b></div>
+          <div class="data-cell"><span>精度</span><b id="dAcc" class="mono">—</b></div>
+          <div class="data-cell"><span>速度</span><b id="dSpd" class="mono">—</b></div>
+          <div class="data-cell"><span>海拔</span><b id="dAlt" class="mono">—</b></div>
+          <div class="data-cell"><span>更新时间</span><b id="dTime" class="mono">—</b></div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-primary" id="btnLocate">开启实时定位</button>
+          <button class="btn btn-ghost" id="btnRecenter">回到我的位置</button>
+        </div>
+
+        <div class="section-title mt">定位选项</div>
+        <label class="switch-row"><span><b>地图跟随</b><small>位置变化时自动居中</small></span><input type="checkbox" id="optFollow" checked><i class="switch"></i></label>
+        <label class="switch-row"><span><b>显示精度圈</b><small>反映 GPS 定位误差范围</small></span><input type="checkbox" id="optAccuracy" checked><i class="switch"></i></label>
+        <label class="switch-row"><span><b>离线自动切换</b><small>断网时自动回到等高线模式</small></span><input type="checkbox" id="optAutoOffline" checked><i class="switch"></i></label>
+
+        <div class="section-title mt">当前位置</div>
+        <div class="current-city-box">
+          <span>识别城市</span>
+          <strong id="currentCity">全国视图 · 20m</strong>
+          <small id="cityHint">开启定位后自动识别</small>
+        </div>
+      </section>
+
+      <!-- 导航面板 -->
+      <section class="panel" id="panel-nav">
+        <div class="info-note">
+          <b>徒步路线规划</b>：在地图上依次点击起点、终点，系统依据等高线与地形自动规划路线，估算距离、耗时与地形构成（翻山 / 平路 / 渡河）。采用 A* 寻路 + Naismith 法则，仅供户外参考。
+        </div>
+
+        <div class="nav-step">
+          <div class="nav-step-head"><span class="nav-num">1</span><b>选择起点</b></div>
+          <div class="nav-point-row">
+            <input type="text" id="navStartName" placeholder="点击地图选点，或输入名称" autocomplete="off">
+            <button class="btn btn-ghost btn-sm" id="btnPickStart">在地图上点选</button>
+          </div>
+          <small id="navStartCoord" class="nav-coord">未选择</small>
+        </div>
+
+        <div class="nav-step">
+          <div class="nav-step-head"><span class="nav-num">2</span><b>选择终点</b></div>
+          <div class="nav-point-row">
+            <input type="text" id="navEndName" placeholder="点击地图选点，或输入名称" autocomplete="off">
+            <button class="btn btn-ghost btn-sm" id="btnPickEnd">在地图上点选</button>
+          </div>
+          <small id="navEndCoord" class="nav-coord">未选择</small>
+        </div>
+
+        <div class="nav-step">
+          <div class="nav-step-head"><span class="nav-num">3</span><b>步行速度</b></div>
+          <div class="base-list" id="paceList">
+            <label class="base-item selected"><input type="radio" name="pace" value="slow" checked><span class="base-info"><b>慢速</b><small>3 km/h · 休闲徒步</small></span><span class="check-dot"></span></label>
+            <label class="base-item"><input type="radio" name="pace" value="normal"><span class="base-info"><b>常速</b><small>4.5 km/h · 常规徒步</small></span><span class="check-dot"></span></label>
+            <label class="base-item"><input type="radio" name="pace" value="fast"><span class="base-info"><b>快速</b><small>6 km/h · 健行</small></span><span class="check-dot"></span></label>
+          </div>
+        </div>
+
+        <div class="btn-row mt">
+          <button class="btn btn-primary btn-block" id="btnRoute">规划路线</button>
+          <button class="btn btn-ghost btn-block" id="btnRouteClear">清除路线</button>
+        </div>
+
+        <div class="route-result" id="routeResult" style="display:none">
+          <div class="section-title mt">路线概览</div>
+          <div class="data-grid">
+            <div class="data-cell"><span>总距离</span><b id="rtDist" class="mono">—</b></div>
+            <div class="data-cell"><span>预计耗时</span><b id="rtTime" class="mono">—</b></div>
+            <div class="data-cell"><span>累计爬升</span><b id="rtUp" class="mono">—</b></div>
+            <div class="data-cell"><span>累计下降</span><b id="rtDown" class="mono">—</b></div>
+            <div class="data-cell"><span>最高点</span><b id="rtMax" class="mono">—</b></div>
+            <div class="data-cell"><span>最大坡度</span><b id="rtGrade" class="mono">—</b></div>
+            <div class="data-cell"><span>地形构成</span><b id="rtTerrain" class="mono">—</b></div>
+          </div>
+          <div class="terrain-legend">
+            <span><i class="tg flat"></i>平路</span>
+            <span><i class="tg climb"></i>翻山</span>
+            <span><i class="tg river"></i>渡河</span>
+          </div>
+          <div class="zoom-note" id="rtCross">过河通道：—</div>
+          <div class="zoom-note">地图上的 <b>桥 / 隧 / 渡</b> 小标记表示过河通道。徒步无法直接横渡江面，导航只会从这些通道过河；没有通道时将无法规划。</div>
+          <div class="zoom-note" id="rtNote">路线为 DEM 估算。步行坡度上限约 45°，超过则自动绕行；耗时按 Naismith+Aitken 坡度修正估算。仅供参考，不构成导航依据。</div>
+          <div class="section-title mt">沿线必经桥隧 / 渡口</div>
+          <div id="routeGates" class="gate-list"><div class="gate-empty">路线规划后自动分析…</div></div>
+          <div class="btn-row mt">
+            <button class="btn btn-primary btn-block" id="btnRoadbook">生成路书（路线图 + 途经说明）</button>
+          </div>
+        </div>
+
+        <div id="amapCompare" style="display:none;margin-top:12px">
+          <div class="section-title">与高德导航对比 <span class="hint">同一组起终点</span></div>
+          <div class="info-note" style="margin-top:0">
+            高德导航优先走道路，本系统按等高线规划徒步可行路线。导航在地图右侧同屏显示，默认用驾车模式（长距离高德不支持步行导航，可切步行）；本系统额外给出爬升、陡坡等地形指标。
+          </div>
+          <div class="cmp-grid">
+            <div class="cmp-head"><span>指标</span><span>本系统（徒步）</span><span>高德（驾车）</span></div>
+            <div><span>距离</span><b id="cmpLocalDist">—</b><span class="muted">请在高德查看</span></div>
+            <div><span>耗时</span><b id="cmpLocalTime">—</b><span class="muted">请在高德查看</span></div>
+            <div><span>累计爬升</span><b id="cmpLocalUp">—</b><span class="muted">不提供</span></div>
+            <div><span>陡坡段</span><b id="cmpLocalSteep">—</b><span class="muted">不提供</span></div>
+            <div><span>路线策略</span><b>避开陡坡</b><span>道路优先</span></div>
+          </div>
+          <div class="btn-row mt">
+            <button class="btn btn-primary btn-block" id="btnAmapDrive">高德驾车导航</button>
+            <button class="btn btn-ghost btn-block" id="btnAmapWalk">高德步行导航</button>
+          </div>
+          <button class="btn btn-ghost btn-block" id="btnCopyCompare">复制对比文本</button>
+        </div>
+      </section>
+
+      <!-- 数据包面板 -->
+      <section class="panel" id="panel-download">
+        <div class="section-title">全国等高线数据包</div>
+        <div class="info-note">
+          全国包由公开 DEM 预先生成，覆盖 73°E–135°E、18°N–54°N 陆地范围（已过滤海洋），<b>20m 等高距</b>，WGS84 坐标，可完全离线加载。缩小视图时按 500m / 200m / 100m 抽选计曲线以免糊成色块，放大到 z11 起显示完整 20m 精度。三端安装包均内置该数据包。
+        </div>
+        <div class="btn-row mt">
+          <a class="btn btn-primary btn-block" id="btnDownloadZip" href="全国精细等高线数据包.zip" download>下载全国精细数据包（20m 等高距）</a>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-ghost btn-block" id="btnExportGeojson">导出当前等高线 GeoJSON</button>
+        </div>
+        <div class="zoom-note" id="packageInfo">正在读取数据包信息…</div>
+
+        <div class="section-title mt">离线缓存</div>
+        <div class="cache-box">
+          <div class="cache-head"><span>应用缓存</span><b id="cacheSize">—</b></div>
+          <small id="cacheMeta">等高线数据与页面资源已内置</small>
+          <button class="btn btn-ghost btn-block" id="btnClearCache">清空在线底图缓存</button>
+        </div>
+
+        <div class="section-title mt">数据说明</div>
+        <div class="about-box">
+          <p><b>高程精度</b>：SRTM 系 30 米 DEM，山脊顶点会被平滑，绝对高程偏低 7–76 米。</p>
+          <p><b>河流</b>：Natural Earth 50m 主要河流矢量，仅供概览，不适合精确水文分析。</p>
+          <p><b>适用范围</b>：个人研究、户外参考、可视化展示。不可作为测绘成果或导航依据。</p>
+          <p><b>坐标系</b>：离线模式 WGS84，高德叠加模式 GCJ-02。</p>
+        </div>
+      </section>
+
+      <!-- 设置面板 -->
+      <section class="panel" id="panel-settings">
+        <div class="section-title mt">关于</div>
+        <div class="about-box">
+          <p class="about-version">当前版本 <b id="aboutBuild" class="mono">—</b> <small id="aboutBuildNote"></small></p>
+          <p>等高线地图定位系统 v5.0 · 双端离线版</p>
+          <p>渲染：Leaflet 1.9.4（本地内置）</p>
+          <p>等高线：AWS Terrain Tiles DEM · 本地数据包</p>
+          <p>河流：Natural Earth 50m rivers</p>
+          <p>在线底图：高德地图（免 Key，GCJ-02）</p>
+          <p>定位：设备 GPS · WGS84 / GCJ-02 自动转换</p>
+          <p class="disclaimer">等高线为个人研究生成的自建数据层，非官方测绘成果，不可作为测绘/导航依据。</p>
+        </div>
+      </section>
+
+    </div>
+  </aside>
+
+  <main id="main">
+    <header id="topbar">
+      <button class="icon-btn menu-btn" id="menuBtn" title="展开侧栏">☰</button>
+      <div class="top-title">
+        <span class="dot"></span>
+        <strong id="topCity">全国 20m</strong>
+        <small id="topBase">等高线地形图</small>
+      </div>
+      <div class="top-search">
+        <input type="text" id="citySearch" list="cityList" placeholder="搜索城市，回车跳转…" autocomplete="off">
+        <datalist id="cityList"></datalist>
+        <button id="btnSearchGo" title="跳转">→</button>
+      </div>
+      <div class="top-status">
+        <span class="net-badge" id="netBadge"><i></i><span>在线</span></span>
+      </div>
+    </header>
+
+    <div id="map"></div>
+
+    <div class="map-controls">
+      <button class="map-btn" id="btnLocateMap" title="定位到我的位置">◎</button>
+      <button class="map-btn" id="btnZoomIn" title="放大">＋</button>
+      <button class="map-btn" id="btnZoomOut" title="缩小">－</button>
+      <button class="map-btn" id="btnQuickMode" title="切换地图模式">▤</button>
+      <button class="map-btn" id="btnFollow" title="跟随开关">⌖</button>
+      <button class="map-btn" id="btnMeasure" title="海拔测量：点击地图选点">⌁</button>
+    </div>
+
+    <div class="compass" id="compass" title="指北针">N</div>
+
+    <div class="perf-hud" id="perfHud">
+      <div class="ph-head"><span>性能监视</span><button id="perfToggle" title="收起/展开">−</button></div>
+      <div class="ph-body" id="perfBody">
+        <div class="ph-row"><span>CPU</span><b id="phCpu">—</b><small id="phCpuApp">应用 —</small></div>
+        <div class="ph-row"><span>内存</span><b id="phMem">—</b><small id="phMemApp">应用 —</small></div>
+        <div class="ph-row"><span>GPU</span><b id="phGpu">—</b><small id="phGpuNote">检测中…</small></div>
+        <div class="ph-line" id="phGpuName">显卡：检测中…</div>
+        <div class="ph-line" id="phDraw">绘制 — 次 · — 顶点</div>
+        <div class="ph-line" id="phFps">帧率 — fps · 提交 — ms</div>
+      </div>
+    </div>
+
+    <div class="elev-legend" id="elevLegend">
+      <div class="el-title">海拔高程</div>
+      <div class="el-bar"></div>
+      <div class="el-scale"><span>0</span><span>200m</span><span>500m</span><span>1k</span><span>2k</span><span>3k</span><span>4k</span><span>5k</span><span>6k</span><span>7k</span><span>8k+</span></div>
+    </div>
+
+    <div class="measure-box" id="measureBox" style="display:none">
+      <div class="mb-head">
+        <b>海拔测量</b>
+        <span class="mb-hint" id="measureHint">点击地图选点</span>
+        <button id="measureClose" title="收起测量面板">×</button>
+      </div>
+      <div class="mb-summary" id="measureSummary">尚未选点 · 本地 DEM 约 65m 网格</div>
+      <div class="mb-list" id="measureList"><div class="mb-empty">点击地图添加测高点，自动读取高程并在地图上标注。</div></div>
+      <div class="mb-actions">
+        <button class="btn btn-ghost btn-sm" id="measureClear">清除全部</button>
+        <button class="btn btn-ghost btn-sm" id="measureExport">复制结果</button>
+      </div>
+    </div>
+
+    <div id="toastWrap"></div>
+
+    <footer id="statusbar">
+      <span class="st-item"><i class="st-dot green"></i><span id="stMode">等高线地形图</span></span>
+      <span class="st-item">坐标 <b id="stCoord" class="mono">—</b></span>
+      <span class="st-item">缩放 <b id="stZoom" class="mono">4</b></span>
+      <span class="st-item">数据 <b id="stData" class="mono">全国 20m</b></span>
+      <span class="st-item">渲染 <b id="stRenderer" class="mono">Canvas</b></span>
+      <span class="st-item">GPU <b id="stGpu" class="mono">—</b></span>
+      <span class="st-item">版本 <b id="stBuild" class="mono">—</b></span>
+      <span class="st-item right" id="stNet">离线可用</span>
+    </footer>
+  </main>
+</div>
+
+<!-- 一次性版本自愈：旧版 Service Worker 会把旧 app.js 一直喂给页面，
+     导致磁盘文件更新了软件却仍跑旧代码。版本变化时清掉旧 shell 缓存并重载一次；
+     之后由 sw.js 的 network-first 保证每次启动都读磁盘最新版。 -->
+<script>
+(function () {
+  var V = 'v34';
+  // sessionStorage 防止旧 SW 偶尔吐回旧 index 时两个版本互相重载死循环。
+  try { if (sessionStorage.getItem('contour_atlas_healed_' + V)) return; } catch (e) {}
+  try {
+    if (localStorage.getItem('contour_atlas_build') === V) return;
+    localStorage.setItem('contour_atlas_build', V);
+    sessionStorage.setItem('contour_atlas_healed_' + V, '1');
+  } catch (e) { return; }
+  var done = false;
+  function go() {
+    if (done) return; done = true;
+    // 保留原有 query（如 ?renderer=canvas 降级开关），仅替换/追加版本标记
+    var q = location.search.replace(/^\?/, '');
+    q = q.replace(/(^|&)b=v[^&]*/, '').replace(/^&/, '');
+    var qs = '?b=' + V + (q ? '&' + q : '');
+    try { location.replace(location.pathname + qs + location.hash); } catch (e) {}
+  }
+  var jobs = [];
+  if (window.caches && caches.keys) {
+    jobs.push(caches.keys().then(function (ks) {
+      return Promise.all(ks.filter(function (k) {
+        return k.indexOf('contour-atlas-shell-') === 0;
+      }).map(function (k) { return caches.delete(k); }));
+    }).catch(function () {}));
+  }
+  if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+    jobs.push(navigator.serviceWorker.getRegistrations().then(function (rs) {
+      return Promise.all(rs.map(function (r) { return r.unregister(); }));
+    }).catch(function () {}));
+  }
+  Promise.all(jobs).then(function () { setTimeout(go, 120); });
+  setTimeout(go, 1200);
+})();
+</script>
+<script src="vendor/leaflet.js"></script>
+<script src="vendor/webgl-contour.js"></script>
+<script src="cities.js"></script>
+<script src="peaks.js"></script>
+<script src="terrain_features.js"></script>
+<script src="geo_names.js"></script>
+<script src="data/tint_meta.js"></script>
+<script src="data/water_polygons.js"></script>
+<script src="sea_data.js"></script>
+<script src="capacitor-shim.js"></script>
+<script src="app.js?v=34"></script>
+<div class="rb-modal" id="rbModal" style="display:none">
+  <div class="rb-dialog">
+    <div class="rb-head"><b>徒步路书 · <span id="rbTitle">路线</span></b><button class="rb-close" id="rbClose">×</button></div>
+    <div class="rb-body">
+      <div class="rb-map"><img id="rbImage" alt="路线图"><div class="rb-cap">路线示意图 · 按实际路径点绘制，可放大保存</div></div>
+      <div class="rb-text"><pre id="rbText"></pre></div>
+    </div>
+    <div class="rb-actions">
+      <button class="btn btn-ghost" id="rbSavePng">导出路线图 PNG</button>
+      <button class="btn btn-ghost" id="rbSaveHtml">导出完整路书 HTML</button>
+      <button class="btn btn-primary" id="rbPrint">打印 / 存 PDF</button>
+    </div>
+  </div>
+</div>
+
+<div class="amap-modal" id="amapModal" style="display:none">
+  <div class="amap-dialog amap-route-dialog">
+    <div class="amap-head">
+      <b>驾车导航 · 路线对照</b>
+      <div class="amap-head-right">
+        <a class="btn btn-sm btn-ghost" id="amapExternal" href="#" target="_blank" rel="noopener">高德网页导航</a>
+        <button class="amap-close" id="amapClose" title="关闭">×</button>
+      </div>
+    </div>
+    <div class="amap-route-body" id="amapRouteBody">
+      <div class="ar-loading" id="amapRouteLoading">正在获取驾车路线…</div>
+      <div class="ar-card" id="amapRouteCard" style="display:none">
+        <div class="ar-badge">驾车路线已绘制在地图上</div>
+        <div class="ar-grid">
+          <div><span>推荐路线</span><b id="arDist">—</b></div>
+          <div><span>预计耗时</span><b id="arTime">—</b></div>
+          <div><span>本系统徒步</span><b id="arLocal">—</b></div>
+        </div>
+        <div class="ar-routes" id="arRoutes" style="display:none"></div>
+        <div class="ar-note">蓝色粗线为推荐路线，灰蓝虚线为备选路线，绿色为本系统徒步路线。可直接在地图上缩放对比；数据来自开放街图路网（OSRM），高德底图仅作显示。</div>
+      </div>
+    </div>
+    <div class="amap-foot">长距离高德不支持步行导航，故统一用驾车对照。需要高德实时路况导航请点右上角“高德网页导航”。</div>
+  </div>
+</div>
+</body>
+</html>

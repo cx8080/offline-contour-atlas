@@ -1,0 +1,56 @@
+# Offline Contour Atlas — Multi-Resolution Contour Rendering and Elevation Query
+
+[![Build](https://img.shields.io/badge/build-v34-blue)](https://github.com/cx8080/offline-contour-atlas)
+[![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
+An offline-first, multi-resolution topographic contour atlas whose primary study area is China (20-m contour interval, WGS84), with an auxiliary global spherical view including ocean bathymetric contours. Designed for interactive pan/zoom on memory-constrained mobile WebViews as well as desktop browsers.
+
+This repository accompanies the manuscript *"Offline Multi-Resolution Contour Rendering and Elevation Query for Mobile and Desktop GIS: A Viewport-Clipped Progressive Decoding Framework"* submitted to *Transactions in GIS*.
+
+## Key features
+
+- **Viewport-clipped single-pass decoding** (`decodeLevel` in `src/app.js`): bounding-box clipping is performed while consuming zigzag varint deltas, so off-screen contour runs never enter the JavaScript heap.
+- **Progressive level-budgeted decoding**: at most 8 contour levels per frame on desktop, 24 under the low-memory profile (`?lowmem=1`).
+- **Scale-dependent LOD**: 500/800 m national overview at z < 9; 50 m at z = 9 and 20 m at z ≥ 10 from 4°×4° fine tiles.
+- **Adaptive corner-cutting smoothing** (`chaikinLine`): Chaikin subdivision applied only at turning angles > 24°, with 2 passes on WebGL and 1 pass on Canvas.
+- **Bounded LRU caches**: 8 decoded overview levels, 2 simplification tolerance keys, 2 resident fine tiles; post-decoding base64 release on low-memory devices.
+- **Two-tier elevation query**: bilinear interpolation over local DEM tiles with a 0.05° national coarse-grid fallback that is explicitly labelled `≈ coarse`.
+- **Routing and elevation profiling**: OSRM multi-alternative routing, route elevation profiles, GCJ-02 conversion in the WebGL vertex shader for online Gaode basemap overlays.
+- **Cross-platform delivery**: browser/PWA (Service Worker), Electron desktop (portable `userData`), and Capacitor Android APK; `file://` execution supported via script/base64 fallback.
+
+## Repository layout
+
+```
+src/                  Application source (v34)
+  app.js              Core map, decoding, LOD, rendering, measurement, routing
+  dem-worker.js       Web Worker for planar-predicted DEM decoding
+  webgl-contour.js / leaflet.js / leaflet.css   Vendored local libraries (no CDN)
+  index.html, styles.css, sw.js, manifest.json
+  cities.js, geo_names.js, peaks.js, sea_data.js, terrain_features.js
+manuscript.md         English manuscript for Transactions in GIS
+LICENSE               MIT License
+```
+
+## Data availability
+
+The precomputed contour and DEM tile archives are **not** included in this repository because of their size (~5.2 GB fine contour tiles, ~8.4 GB DEM tiles, 65 MB national overview). They can be obtained from the authors upon reasonable request for academic reproduction. The source data provenance and licence will be stated in the Data Availability Statement of the manuscript. The encoder/decoder formats are fully documented in the manuscript (Sections 4.1–4.2) and implemented in `src/app.js` and `src/dem-worker.js`, allowing the framework to be applied to any DEM-derived contour dataset.
+
+To run the application locally, place the precomputed `data/` directory alongside `src/` (or serve `src/` with a local HTTP server and supply compatible tiles), then open `index.html`. Query parameters for reproduction: `?renderer=canvas` forces the Canvas backend; `?lowmem=1` forces the low-memory profile.
+
+## Reproducing the reported measurements
+
+The developmental telemetry reported in the manuscript (v33→v34) was collected with the in-application instrumentation hooks:
+
+- `window.__dpStat`: counts and cumulative time of Douglas–Peucker passes (`ov`, `ovMs`, `fine`, `fineMs`).
+- `window.__LOW_MEM`, `window.__BUILD`: active memory profile and build identifier.
+- Performance navigation timing plus `performance.memory.usedJSHeapSize` sampled across a repeated zoom schedule (z4→z12→z4).
+
+`window.__nav` exposes `measureElevWithSource` and related helpers for elevation-query verification.
+
+## Citation
+
+If you use this software or method in academic work, please cite the accompanying manuscript once published.
+
+## Licence
+
+MIT — see [LICENSE](LICENSE).

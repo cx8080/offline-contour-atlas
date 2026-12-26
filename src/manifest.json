@@ -1,0 +1,19 @@
+{
+  "name": "等高线地图 · 离线定位系统",
+  "short_name": "等高线地图",
+  "description": "本地等高线数据 + 设备 GPS 定位，完全离线可用的地图应用",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f7fa",
+  "theme_color": "#10243a",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
