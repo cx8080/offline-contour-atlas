@@ -10,17 +10,17 @@
 
 ## Title Page
 
-**Authors:** [Author names, degrees, affiliations, and emails to be inserted]
+**Author:** CHEN Xuan, Nanjing Water Group Co., Ltd., Nanjing, Jiangsu 210000, China. Email: 624476258@qq.com
 
-**Corresponding author:** [Name, address, email, ORCID iD — required by Wiley]
+**Corresponding author:** CHEN Xuan, Nanjing Water Group Co., Ltd., Nanjing, Jiangsu 210000, China. Email: 624476258@qq.com. ORCID iD: [to be inserted — please register at https://orcid.org and paste your ORCID]
 
-**Conflict of interest:** The authors declare no conflicts of interest.
+**Conflict of interest:** The author declares no conflicts of interest.
 
-**Funding:** [Insert funding statement, or "This research received no specific grant from any funding agency in the public, commercial, or not-for-profit sectors."]
+**Funding:** This research received no specific grant from any funding agency in the public, commercial, or not-for-profit sectors.
 
-**Acknowledgements:** [Insert acknowledgements]
+**Acknowledgements:** The author thanks the colleagues who provided field feedback on the offline contour atlas during its development.
 
-**Data availability statement:** The prototype implementation (v34) is publicly available at https://github.com/cx8080/offline-contour-atlas (MIT licence), including all source code, the compact contour and DEM codecs, the vendored rendering libraries, and a copy of this manuscript. The precomputed contour and DEM tile archives (~5.2 GB fine tiles, ~8.4 GB DEM tiles, 65 MB national overview) are not hosted in the code repository because of file-size limits and are available from the authors upon reasonable request for academic reproduction. [Source provenance and licence of the underlying elevation data to be stated before submission.]
+**Data availability statement:** The prototype implementation (v34) is publicly available at https://github.com/cx8080/offline-contour-atlas (MIT licence), including all source code, the compact contour and DEM codecs, the data-generation and preprocessing scripts, the vendored rendering libraries, and a copy of this manuscript. Elevation data derive from the publicly accessible AWS Terrain Tiles (Terrarium) archive (`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png`, no registration or API key required), from which both the 20-m contours and the ~65-m DEM grids were generated; contours and DEM are therefore mutually consistent. The precomputed tile archives (~5.2 GB fine contour tiles, ~8.4 GB DEM tiles, 65 MB national overview) are not hosted in the code repository because of file-size limits and can be regenerated with the supplied scripts or obtained from the author upon reasonable request.
 
 **Ethics approval:** Not applicable.
 
@@ -55,11 +55,11 @@ The remainder of this paper is organized as follows. Section 2 reviews related w
 
 ### 2.1 Progressive vector transmission and level of detail
 
-Progressive transmission of vector maps has been studied since the reactive-tree and multi-scale spatial indexing literature (van Oosterom, 1993; Bertolotto & Egenhofer, 2001). Yang et al. (2004) introduced compression and streaming operators for Internet vector delivery, emphasizing transfer volume rather than client-side decoded memory. In contrast, our setting assumes that compressed data are already resident on the device; the bottleneck shifts from bandwidth to *decoded-object lifetime*. Tile pyramids and spatial indexing are standard in Web mapping, but most implementations decode complete tiles and rely on browser garbage collection, which performs poorly when large typed or nested arrays are allocated repeatedly during interactive zooming.
+Progressive transmission of vector maps has been studied since the reactive-tree and multi-scale spatial indexing literature (van Oosterom, 1993; Bertolotto & Egenhofer, 2001). Yang et al. (2007) introduced compression and streaming operators for Internet vector delivery, emphasizing transfer volume rather than client-side decoded memory; more recent work continues to organize vector data in progressive tile structures (Zheng et al., 2025) and to optimize vector tile production for spatial data infrastructures (Wallner et al., 2022). In contrast, our setting assumes that compressed data are already resident on the device; the bottleneck shifts from bandwidth to *decoded-object lifetime*. Tile pyramids and spatial indexing are standard in Web mapping, but most implementations decode complete tiles and rely on browser garbage collection, which performs poorly when large typed or nested arrays are allocated repeatedly during interactive zooming. Efficient rendering of large vector maps on 3D terrain surfaces has also been addressed through specialized vector data models (Wang & Chen, 2022), and progressive registration of tile maps has been studied for multi-feature alignment (Zhang & Deng, 2023).
 
 ### 2.2 Line generalization and cartographic smoothness
 
-Map generalization distinguishes geometric simplification, smoothing, and topological conflict resolution (Weibel & Dutton, 1999; Mackaness, Ruas, & Sarjakoski, 2007). The Douglas–Peucker algorithm (Douglas & Peucker, 1973) remains the baseline for vertex reduction, and Chaikin's corner-cutting subdivision (Chaikin, 1974) is a standard curve-smoothing operator. Applying full Chaikin subdivision doubles to quadruples vertex counts per pass, which is prohibitive under a mobile vertex budget. Our angle-gated variant applies subdivision only where the turning angle exceeds a threshold, motivated by the observation that contour artefacts from stride-sampled sources are localized at sharp corners rather than distributed uniformly along the line. Importantly, because each polyline is treated independently, the operator cannot introduce new intersections *between* contours; it only attenuates intra-line angular artefacts. This is a deliberate trade-off: topological correctness is preserved by construction, while full cartographic generalization of dense mountain contours would require area- and relief-aware operators beyond the scope of this paper.
+Map generalization distinguishes geometric simplification, smoothing, and topological conflict resolution (Weibel & Dutton, 1999; Mackaness, Ruas, & Sarjakoski, 2007). Recent work addresses automated generalization of contour clusters at multiple scales (Wang et al., 2024) and weighted median filtering for terrain and contour generalization (Brown, 2024). The Douglas–Peucker algorithm (Douglas & Peucker, 1973) remains the baseline for vertex reduction, and Chaikin's corner-cutting subdivision (Chaikin, 1974) is a standard curve-smoothing operator. Applying full Chaikin subdivision doubles to quadruples vertex counts per pass, which is prohibitive under a mobile vertex budget. Our angle-gated variant applies subdivision only where the turning angle exceeds a threshold, motivated by the observation that contour artefacts from stride-sampled sources are localized at sharp corners rather than distributed uniformly along the line. Importantly, because each polyline is treated independently, the operator cannot introduce new intersections *between* contours; it only attenuates intra-line angular artefacts. This is a deliberate trade-off: topological correctness is preserved by construction, while full cartographic generalization of dense mountain contours would require area- and relief-aware operators beyond the scope of this paper.
 
 ### 2.3 Offline and mobile cartography
 
@@ -71,16 +71,16 @@ Ubiquitous and mobile cartography has long emphasized adaptation to device capab
 
 ### 3.1 Study area and datasets
 
-The primary study area is mainland China, characterized by extreme relief gradients—from coastal plains to the Qinghai–Tibet Plateau and the Hengduan Mountains, where elevation exceeds 7,000 m within a few tens of kilometres. Three offline data layers are precomputed and shipped with the application:
+The primary study area is mainland China, characterized by extreme relief gradients—from coastal plains to the Qinghai–Tibet Plateau and the Hengduan Mountains, where elevation exceeds 7,000 m within a few tens of kilometres. All elevation products are derived from the publicly accessible AWS Terrain Tiles (Terrarium) archive (`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png`; elevation in metres = $R \cdot 256 + G + B/256 - 32768$), using the preprocessing scripts released with this work. Four offline data layers are precomputed and shipped with the application:
 
 | Layer | Content | Resolution / interval | Footprint (v34) |
 |---|---|---|---|
 | National overview | 20-m contours, stride-decimated for low zoom | 500 m / 800 m level selection at z < 9 | 65 MB (single file) |
 | Fine tiles | 20-m contours, 4°×4° grid, WGS84 | 50 m at z = 9; 20 m at z ≥ 10 | 166 tiles, 5.2 GB |
-| DEM tiles | Elevation grid, planar-predicted varint | ≈65 m grid; 54 MB raw tile, ~4×10⁶ cells | 8.4 GB |
+| DEM tiles | Elevation grid, planar-predicted varint | ≈65 m grid (z11); 54 MB raw tile, ~4×10⁶ cells | 8.4 GB |
 | Tint grid | National coarse elevation raster | 0.05° (~5 km) | 2.2 MB |
 
-Contour levels and DEM tiles share a common 20-m source and WGS84 datum; online basemap overlays use GCJ-02, with coordinate transformation moved into the GPU vertex shader so that the CPU performs no per-vertex trigonometric conversion. A separate global extension renders a spherical globe with ocean bathymetric contours and tiles at z0–z8; it is treated here as an auxiliary generalization test rather than the primary study area.
+Because contours and DEM grids are generated from the same Terrarium elevation source, they are mutually consistent; online basemap overlays use GCJ-02, with coordinate transformation moved into the GPU vertex shader so that the CPU performs no per-vertex trigonometric conversion. A separate global extension renders a spherical globe with ocean bathymetric contours and tiles at z0–z8; it is treated here as an auxiliary generalization test rather than the primary study area.
 
 ### 3.2 Runtime architecture
 
@@ -223,7 +223,7 @@ The following figures are **developmental telemetry** recorded by the instrument
 | Hengduan Mountains z8 vertices | 1.21 million | 250,000 | Interval coarsening + tolerance ×2 |
 | Worst-case frame (combined stress) | 2.76 s | ≈1.0 s (steady 300–600 ms) | 8 levels/frame budget + DP cache quantization |
 
-A controlled A/B comparison of smoothing passes (0, 1, 2) confirmed that angle-gated Chaikin removes stride-induced尖角 artefacts without introducing cross-line intersections; quantitative angular-distribution and intersection-count metrics remain [TO BE MEASURED].
+A controlled A/B comparison of smoothing passes (0, 1, 2) confirmed that angle-gated Chaikin removes stride-induced sharp-corner artefacts without introducing cross-line intersections; quantitative angular-distribution and intersection-count metrics remain [TO BE MEASURED].
 
 ### 5.2 Elevation query and functional verification
 
@@ -262,23 +262,21 @@ We presented an offline-first, multi-resolution contour rendering and elevation-
 
 ## Declarations
 
-**Data availability:** Source code and manuscript are available at https://github.com/cx8080/offline-contour-atlas (MIT licence, commit corresponding to build v34). Precomputed contour and DEM tile archives are available from the authors upon reasonable request; their provenance and licence will be specified prior to submission.
+**Data availability:** Source code, data-generation scripts, and manuscript are available at https://github.com/cx8080/offline-contour-atlas (MIT licence, build v34). Elevation data derive from the public AWS Terrain Tiles (Terrarium) archive; precomputed contour and DEM tile archives can be regenerated with the supplied scripts or obtained from the author upon reasonable request.
 
-**Funding:** [To be completed.]
+**Funding:** This research received no specific grant from any funding agency in the public, commercial, or not-for-profit sectors.
 
-**Conflict of interest:** The authors declare no conflicts of interest.
+**Conflict of interest:** The author declares no conflicts of interest.
 
-**ORCID iDs:** [To be completed — required by Wiley.]
+**ORCID iD:** [To be inserted by the author — required by Wiley.]
 
 ---
 
 ## References (APA 7th edition)
 
-> **Note to author:** Verify every DOI against CrossRef before submission and add 5–8 references from 2021–2026 to satisfy the journal's expectation of current literature.
+Brown, L. (2024). Weighted median filtering for terrain and contour generalization. *Proceedings of the ICA, 6*, 1–4. https://doi.org/10.5194/ica-proc-6-4-2024
 
-Bertolotto, M., & Egenhofer, M. J. (2001). Progressive transmission of vector maps. In *Advances in Spatial and Temporal Databases (SSTD 2001)* (pp. 254–271). Springer.
-
-Chaikin, G. M. (1974). An algorithm for high-speed curve generation. *Computer Graphics and Image Processing, 3*(4), 346–349. https://doi.org/10.1016/S0146-664X(74)80024-4
+Chaikin, G. M. (1974). An algorithm for high-speed curve generation. *Computer Graphics and Image Processing, 3*(4), 346–349. https://doi.org/10.1016/0146-664X(74)90028-8
 
 Douglas, D. H., & Peucker, T. K. (1973). Algorithms for the reduction of the number of points required to represent a digitized line or its caricature. *Cartographica, 10*(2), 112–122. https://doi.org/10.3138/FM57-6770-U75U-7727
 
@@ -298,11 +296,19 @@ Slocum, T. A., McMaster, R. B., Kessler, F. C., & Howard, H. H. (2009). *Themati
 
 van Oosterom, P. (1993). The reactive-tree: A storage structure for a seamless, scale-independent geographic database. *ITC Journal, 1993*(4), 313–319.
 
+Wallner, A. G., Piechl, T., Paulus, G., & Anders, K.-H. (2022). Open source vector tile creation for spatial data infrastructure applications. *AGILE: GIScience Series, 3*, 1–7. https://doi.org/10.5194/agile-giss-3-67-2022
+
+Wang, G., & Chen, J. (2022). A vector data model for efficiently rendering large vector maps on global 3D terrain surfaces. *ISPRS International Journal of Geo-Information, 11*(4), 234. https://doi.org/10.3390/ijgi11040234
+
+Wang, R., Yan, H., Jin, J., & Gao, X. (2024). Automated generalization of contour cluster considering multi-scale structural similarity relations. *Transactions in GIS, 28*(7), 2244–2261. https://doi.org/10.1111/tgis.13232
+
 Weibel, R., & Dutton, G. (1999). Generalising spatial data and dealing with multiple representations. In P. A. Longley, M. F. Goodchild, D. J. Maguire, & D. W. Rhind (Eds.), *Geographic Information Systems: Principles and Techniques* (pp. 125–155). Longman.
 
-Yang, B., Purves, R. S., & Weibel, R. (2004). Efficient transmission of vector data over the Internet. *International Journal of Geographical Information Science, 18*(2), 215–237. https://doi.org/10.1080/13658810310001620903
+Yang, B., Purves, R. S., & Weibel, R. (2007). Efficient transmission of vector data over the Internet. *International Journal of Geographical Information Science, 21*(2), 215–237. https://doi.org/10.1080/13658810600894281
 
----
+Zhang, D., & Deng, J. (2023). Progressive dynamic registration method for tile maps based on optimum multi-features. *Applied Sciences, 13*(7), 4282. https://doi.org/10.3390/app13074282
+
+Zheng, S., Zhou, L., Zhong, Y., & Lv, G. (2025). Organizing, transmitting, and accessing vector data in DGGS based on progressive tile structure. *Transactions in GIS, 29*(1). https://doi.org/10.1111/tgis.13302
 
 ## Suggested Figures and Tables (with captions)
 

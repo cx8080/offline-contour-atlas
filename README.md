@@ -27,13 +27,16 @@ src/                  Application source (v34)
   webgl-contour.js / leaflet.js / leaflet.css   Vendored local libraries (no CDN)
   index.html, styles.css, sw.js, manifest.json
   cities.js, geo_names.js, peaks.js, sea_data.js, terrain_features.js
+tools/                Data preprocessing and codec generation scripts
 manuscript.md         English manuscript for Transactions in GIS
 LICENSE               MIT License
 ```
 
 ## Data availability
 
-The precomputed contour and DEM tile archives are **not** included in this repository because of their size (~5.2 GB fine contour tiles, ~8.4 GB DEM tiles, 65 MB national overview). They can be obtained from the authors upon reasonable request for academic reproduction. The source data provenance and licence will be stated in the Data Availability Statement of the manuscript. The encoder/decoder formats are fully documented in the manuscript (Sections 4.1–4.2) and implemented in `src/app.js` and `src/dem-worker.js`, allowing the framework to be applied to any DEM-derived contour dataset.
+Elevation data derive from the publicly accessible AWS Terrain Tiles (Terrarium) archive (`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png`, no registration or API key required). The 20-m contours and ~65-m DEM grids are generated from this common source using the preprocessing scripts in `tools/`, so the two layers are mutually consistent.
+
+The precomputed tile archives are **not** included in this repository because of their size (~5.2 GB fine contour tiles, ~8.4 GB DEM tiles, 65 MB national overview). They can be regenerated with the scripts in `tools/` or obtained from the author upon reasonable request for academic reproduction. The encoder/decoder formats are fully documented in the manuscript (Sections 4.1–4.2) and implemented in `src/app.js` and `src/dem-worker.js`, allowing the framework to be applied to any DEM-derived contour dataset.
 
 To run the application locally, place the precomputed `data/` directory alongside `src/` (or serve `src/` with a local HTTP server and supply compatible tiles), then open `index.html`. Query parameters for reproduction: `?renderer=canvas` forces the Canvas backend; `?lowmem=1` forces the low-memory profile.
 
