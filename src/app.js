@@ -8,7 +8,7 @@
 
   var NANJING = [32.07, 118.78];
   // 构建号：状态栏可见，用来确认软件确实跑的是磁盘上的最新版本
-  var BUILD = 'v34';
+  var BUILD = 'v35';
   window.__BUILD = BUILD;
   var BASE_CACHE = 'contour-atlas-basemap-v1';
   var NATION_STORE = 'contour_atlas_terrain_nation';
@@ -3707,7 +3707,7 @@
   function boot() {
     if ($('stBuild')) $('stBuild').textContent = BUILD;
     if ($('aboutBuild')) $('aboutBuild').textContent = BUILD;
-    if ($('aboutBuildNote')) $('aboutBuildNote').textContent = '（2026-12-21 · v34 内存根治：概览按视野裁剪、低内存减采样+释放base64；路书剖面图加大；测高全国粗网格兜底）';
+    if ($('aboutBuildNote')) $('aboutBuildNote').textContent = '（2026-12-26 · v35 内存根治：DEM 改 Int16 + 有界 LRU、Worker 切片解码；v34 概览按视野裁剪、低内存减采样、路书剖面图加大、测高全国粗网格兜底）';
     bindUI();
     bindRoadbookUI();
     bindAmapModal();

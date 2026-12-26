@@ -20,7 +20,7 @@
 
 **Acknowledgements:** The author thanks the colleagues who provided field feedback on the offline contour atlas during its development.
 
-**Data availability statement:** The prototype implementation (v34) is publicly available at https://github.com/cx8080/offline-contour-atlas (MIT licence), including all source code, the compact contour and DEM codecs, the data-generation and preprocessing scripts, the vendored rendering libraries, and a copy of this manuscript. Elevation data derive from the publicly accessible AWS Terrain Tiles (Terrarium) archive (`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png`, no registration or API key required), from which both the 20-m contours and the ~65-m DEM grids were generated; contours and DEM are therefore mutually consistent. The precomputed tile archives (~5.2 GB fine contour tiles, ~8.4 GB DEM tiles, 65 MB national overview) are not hosted in the code repository because of file-size limits and can be regenerated with the supplied scripts or obtained from the author upon reasonable request.
+**Data availability statement:** The prototype implementation (v35) is publicly available at https://github.com/cx8080/offline-contour-atlas (MIT licence), including all source code, the compact contour and DEM codecs, the data-generation and preprocessing scripts, the vendored rendering libraries, and a copy of this manuscript. Elevation data derive from the publicly accessible AWS Terrain Tiles (Terrarium) archive (`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png`, no registration or API key required), from which both the 20-m contours and the ~65-m DEM grids were generated; contours and DEM are therefore mutually consistent. The precomputed tile archives (~5.2 GB fine contour tiles, ~8.4 GB DEM tiles, 65 MB national overview) are not hosted in the code repository because of file-size limits and can be regenerated with the supplied scripts or obtained from the author upon reasonable request.
 
 **Ethics approval:** Not applicable.
 
@@ -59,7 +59,7 @@ Progressive transmission of vector maps has been studied since the reactive-tree
 
 ### 2.2 Line generalization and cartographic smoothness
 
-Map generalization distinguishes geometric simplification, smoothing, and topological conflict resolution (Weibel & Dutton, 1999; Mackaness, Ruas, & Sarjakoski, 2007). Recent work addresses automated generalization of contour clusters at multiple scales (Wang et al., 2024) and weighted median filtering for terrain and contour generalization (Brown, 2024). The Douglas–Peucker algorithm (Douglas & Peucker, 1973) remains the baseline for vertex reduction, and Chaikin's corner-cutting subdivision (Chaikin, 1974) is a standard curve-smoothing operator. Applying full Chaikin subdivision doubles to quadruples vertex counts per pass, which is prohibitive under a mobile vertex budget. Our angle-gated variant applies subdivision only where the turning angle exceeds a threshold, motivated by the observation that contour artefacts from stride-sampled sources are localized at sharp corners rather than distributed uniformly along the line. Importantly, because each polyline is treated independently, the operator cannot introduce new intersections *between* contours; it only attenuates intra-line angular artefacts. This is a deliberate trade-off: topological correctness is preserved by construction, while full cartographic generalization of dense mountain contours would require area- and relief-aware operators beyond the scope of this paper.
+Map generalization distinguishes geometric simplification, smoothing, and topological conflict resolution (Weibel & Dutton, 1999; Mackaness, Ruas, & Sarjakoski, 2007). Recent work addresses automated generalization of contour clusters at multiple scales (Wang et al., 2024) and weighted median filtering for terrain and contour generalization (Brown, 2024). The Douglas–Peucker algorithm (Douglas & Peucker, 1973) remains the baseline for vertex reduction, and Chaikin's corner-cutting subdivision (Chaikin, 1974) is a standard curve-smoothing operator. Applying full Chaikin subdivision doubles the vertex count per pass (fourfold after two passes), which is prohibitive under a mobile vertex budget. Our angle-gated variant applies subdivision only where the turning angle exceeds a threshold, motivated by the observation that contour artefacts from stride-sampled sources are localized at sharp corners rather than distributed uniformly along the line. Importantly, because each polyline is treated independently, the operator cannot introduce new intersections *between* contours; it only attenuates intra-line angular artefacts. This is a deliberate trade-off: topological correctness is preserved by construction, while full cartographic generalization of dense mountain contours would require area- and relief-aware operators beyond the scope of this paper.
 
 ### 2.3 Offline and mobile cartography
 
@@ -78,7 +78,7 @@ Because contours and DEM grids are generated from the same Terrarium elevation s
 
 ### 3.2 Runtime architecture
 
-The application is a single-page Web application with no CDN dependencies. It executes in three packaging targets: (i) a browser/PWA with a Service Worker providing network-first caching; (ii) an Electron desktop build that relocates `userData` to a portable directory so that no application data are written to the system drive; and (iii) an Android APK built with Capacitor, where `androidScheme: https` permits `fetch` of bundled assets, with a `<script>`/base64 fallback for `file://` execution. Rendering uses WebGL when available and degrades to Leaflet Canvas otherwise; adaptive smoothing passes are set to two for WebGL and one for Canvas. A Web Worker decodes DEM tiles off the main thread and transfers an `Int32Array` via structured cloning with buffer transfer, preventing elevation queries from blocking rendering.
+The application is a single-page Web application with no CDN dependencies. It executes in three packaging targets: (i) a browser/PWA with a Service Worker providing network-first caching; (ii) an Electron desktop build that relocates `userData` to a portable directory so that no application data are written to the system drive; and (iii) an Android APK built with Capacitor, where `androidScheme: https` permits `fetch` of bundled assets, with a `<script>`/base64 fallback for `file://` execution. Rendering uses WebGL when available and degrades to Leaflet Canvas otherwise; adaptive smoothing passes are set to two for WebGL and one for Canvas. A Web Worker decodes DEM tiles off the main thread and transfers an `Int16Array` via structured cloning with buffer transfer, preventing elevation queries from blocking rendering.
 
 ---
 
@@ -154,14 +154,14 @@ ensure that a mouse-wheel step does not generate a new tolerance key and trigger
 
 ### 4.5 Adaptive corner-cutting smoothing
 
-Stride-decimated source polylines contain sharp angular artefacts that distance-based simplification cannot eliminate. For a vertex $a_i$ with predecessor $a_{i-1}$ and successor $a_{i+1}$, let $\theta_i$ be the turning angle between segments $\overrightarrow{a_{i-1}a_i}$ and $\overrightarrow{a_i a_{i+1}}$. We apply Chaikin corner cutting to segment $\overrightarrow{a_i a_{i+1}}$ only when $\cos\theta_i < \cos 24^\circ \approx 0.913$, replacing it with two points at parameters $1/4$ and $3/4$:
+Stride-decimated source polylines contain sharp angular artefacts that distance-based simplification cannot eliminate. For a vertex $a_i$ with predecessor $a_{i-1}$ and successor $a_{i+1}$, let $\theta_i$ be the angle between the incoming vector $\overrightarrow{a_{i-1}a_i}$ and the outgoing vector $\overrightarrow{a_i a_{i+1}}$. We apply Chaikin corner cutting to segment $\overrightarrow{a_i a_{i+1}}$ only when $\theta_i > 24^\circ$ (equivalently $\cos\theta_i < 0.913$), replacing it with two points at parameters $1/4$ and $3/4$:
 
 $$
 q_{2i} = \tfrac{3}{4}a_i + \tfrac{1}{4}a_{i+1}, \qquad
 q_{2i+1} = \tfrac{1}{4}a_i + \tfrac{3}{4}a_{i+1}. \tag{6}
 $$
 
-Endpoints are treated conservatively. Unaffected near-collinear segments remain straight, so the vertex count grows by far less than the $2^p$–$4^p$ factor of full Chaikin subdivision ($p$ passes), and the original line trajectory is preserved. Because the operator is applied independently to each polyline, it cannot create inter-contour intersections; it is a targeted intra-line smoothness correction rather than a full topological generalization. Passes are set to $p=2$ under WebGL and $p=1$ under Canvas on mobile devices.
+Endpoints are treated conservatively. Unaffected near-collinear segments remain straight, so the vertex count grows by far less than the $2^p$ factor of full Chaikin subdivision ($p$ passes), and the original line trajectory is preserved. Because the operator is applied independently to each polyline, it cannot create inter-contour intersections; it is a targeted intra-line smoothness correction rather than a full topological generalization. Passes are set to $p=2$ under WebGL and $p=1$ under Canvas on mobile devices.
 
 ### 4.6 Bounded caches and low-memory payload release
 
@@ -202,10 +202,10 @@ and encoded payload memory is $O(T_{\mathrm{payload}})$ on desktop or zero after
 
 ### 5.1 Developmental telemetry: memory and frame time
 
-The following figures are **developmental telemetry** recorded by the instrumented prototype during iterative optimization (v33→v34), not a controlled cross-tool benchmark. They demonstrate the effect of the proposed mechanisms; controlled benchmarks are reported in Sections 5.5–5.7 (Table 3).
+The following values are **developmental telemetry** recorded by the instrumented prototype during iterative optimization (v33→v34), not a controlled cross-tool benchmark. They demonstrate the effect of the proposed mechanisms; controlled benchmarks are reported in Sections 5.5–5.7 (Table 3).
 
 
-A controlled A/B comparison of smoothing passes (0, 1, 2) confirmed that angle-gated Chaikin removes stride-induced sharp-corner artefacts without introducing cross-line intersections; quantitative vertex-reduction, geometric-deviation, and intersection-count results are reported in Section 5.6.
+A controlled A/B comparison of smoothing passes (0, 1, 2) confirmed that angle-gated Chaikin removes stride-induced sharp-corner artefacts without introducing cross-line intersections; quantitative vertex-reduction, geometric-deviation, and intersection-count results are reported in Section 5.6. Figure 8 shows the resulting cartographic appearance of the Hengduan Mountains at $z = 8$ under the 800-m overview interval, with transparent elevation tinting and terrain labels annotated with mean elevation.
 
 ### 5.2 Elevation query and functional verification
 
@@ -217,7 +217,7 @@ The auxiliary global view renders a spherical globe with 4096×4096 texture and 
 
 ### 5.4 Controlled evaluation setup
 
-All controlled experiments use exact Python ports of the shipped codecs (`decode_lib.py`, cross-checked sample-by-sample against `dem-worker.js` in Node.js) and reproducible scripts released in the repository's `experiments/` directory. Four evaluations were conducted: (i) vertical accuracy against an external reference DEM, (ii) contour geometry fidelity against reference contours from the same source grid, (iii) a fixed repeated-zoom memory and frame-time benchmark, and (iv) single-mechanism ablation. A cross-tool comparison against QGIS or a remote tile server was not performed because no QGIS installation was available in the evaluation environment; instead, the eager-decoding variants in the ablation serve as directly comparable naive baselines on identical hardware and data.
+All controlled experiments use exact Python ports of the shipped codecs (`decode_lib.py`, cross-checked sample-by-sample against `dem-worker.js` in Node.js) and reproducible scripts released in the repository's `experiments/` directory. Four evaluations were conducted: (i) vertical accuracy against an external reference DEM, (ii) contour geometry fidelity against reference contours from the same source grid, (iii) a fixed repeated-zoom memory and frame-time benchmark, and (iv) single-mechanism ablation, plus a low-memory regression check (`exp5_lowmem_smoke.mjs`). A cross-tool comparison against QGIS or a remote tile server was not performed because no QGIS installation was available in the evaluation environment; instead, the eager-decoding variants in the ablation serve as directly comparable naive baselines on identical hardware and data.
 
 ### 5.5 Vertical accuracy
 
@@ -235,7 +235,7 @@ The shipped configuration (Table 5; $\sigma=2$, $p=2$, DP at $z=10$ tolerance) r
 
 ### 5.7 Controlled memory benchmark and mechanism ablation
 
-A fixed repeated-zoom schedule ($z4 \rightarrow z12 \rightarrow z4$, 17 steps per round, 120 ms dwell per step, explicit `gc()` at each round boundary) was executed in headless Edge on Windows (1280 × 800, `--enable-precise-memory-info`, WebGL backend) over a Hengduan Mountains viewport (28.8°N, 99.5°E). Twenty rounds (340 steps) with the unbounded Int32 DEM cache produced a peak heap of 4,949 MB and post-GC heap that grew monotonically from 210 MB to 3,861 MB (Figure 7). After introducing Int16 DEM quantization and bounded DEM/mask LRU caches, two independent 20-round runs produced peak heaps of 2,444 MB and 2,962 MB and final post-GC heaps of 1,378 MB and 869 MB, respectively, with no monotonic growth; time-to-first-contour ranged from 9.7 s to 22.0 s (including loading the 67 MB national overview). Run-to-run variation reflects asynchronous DEM worker scheduling and browser GC timing, so these figures should be read as orders of magnitude rather than exact single-run values.
+A fixed repeated-zoom schedule ($z4 \rightarrow z12 \rightarrow z4$, 17 steps per round, 120 ms dwell per step, explicit `gc()` at each round boundary) was executed in headless Edge on Windows (1280 × 800, `--enable-precise-memory-info`, WebGL backend) over a Hengduan Mountains viewport (28.8°N, 99.5°E). Twenty rounds (340 steps) with the unbounded Int32 DEM cache produced a peak heap of 4,949 MB and post-GC heap that grew monotonically from 210 MB to 3,861 MB (Figure 7). After introducing Int16 DEM quantization and bounded DEM/mask LRU caches, two independent 20-round runs produced peak heaps of 2,444 MB and 2,962 MB and final post-GC heaps of 1,378 MB and 869 MB, respectively, with no monotonic growth; time-to-first-overview-contour ranged from 9.7 s to 22.0 s (including loading the 67 MB national overview). Run-to-run variation reflects asynchronous DEM worker scheduling and browser GC timing, so these figures should be read as orders of magnitude rather than exact single-run values.
 
 To isolate each mechanism under identical conditions, a 10-round (170-step) ablation disabled one mechanism at a time by a single documented source substitution applied in memory by the test server (Table 6).
 
@@ -252,7 +252,7 @@ Several trade-offs deserve explicit discussion. First, stride sampling $\sigma =
 
 Several limitations frame the interpretation of these results. The vertical reference (SRTM 30 m) and the product archive both derive from public elevation compilations, so the reported errors measure product-versus-reference consistency rather than absolute ground truth; validation against survey-grade GNSS or airborne LiDAR remains future work. The 20-round memory benchmark was executed on a single desktop browser engine and viewport; although the mobile build uses stricter bounds, its long-run heap behaviour was not instrumented with the same 340-step schedule. Finally, no cross-tool comparison against QGIS or a remote tile server was conducted because QGIS was unavailable in the evaluation environment; the eager-decoding ablation variants provide an internal naive baseline on identical data and hardware, but external tool interoperability benchmarks are still needed.
 
-The architecture generalizes beyond China: the encoding, viewport-clipped decoding, and bounded-cache mechanisms are dataset-agnostic, and the global spherical extension demonstrates operation on a planetary tile pyramid. Deployment across browser, Electron, and Capacitor targets with no cloud dependency makes the system suitable for field use where connectivity cannot be assumed. To support reproducibility, the v34 implementation is released as open source at https://github.com/cx8080/offline-contour-atlas under the MIT licence, with the codecs, instrumentation hooks, and reproduction parameters documented in the repository.
+The architecture generalizes beyond China: the encoding, viewport-clipped decoding, and bounded-cache mechanisms are dataset-agnostic, and the global spherical extension demonstrates operation on a planetary tile pyramid. Deployment across browser, Electron, and Capacitor targets with no cloud dependency makes the system suitable for field use where connectivity cannot be assumed. To support reproducibility, the v35 implementation is released as open source at https://github.com/cx8080/offline-contour-atlas under the MIT licence, with the codecs, instrumentation hooks, and reproduction parameters documented in the repository.
 
 ---
 
@@ -264,7 +264,7 @@ We presented an offline-first, multi-resolution contour rendering and elevation-
 
 ## Declarations
 
-**Data availability:** Source code, data-generation scripts, and manuscript are available at https://github.com/cx8080/offline-contour-atlas (MIT licence, build v34). Elevation data derive from the public AWS Terrain Tiles (Terrarium) archive; precomputed contour and DEM tile archives can be regenerated with the supplied scripts or obtained from the author upon reasonable request.
+**Data availability:** Source code, data-generation scripts, and manuscript are available at https://github.com/cx8080/offline-contour-atlas (MIT licence, build v35). Elevation data derive from the public AWS Terrain Tiles (Terrarium) archive; precomputed contour and DEM tile archives can be regenerated with the supplied scripts or obtained from the author upon reasonable request.
 
 **Funding:** This research received no specific grant from any funding agency in the public, commercial, or not-for-profit sectors.
 
@@ -278,15 +278,15 @@ We presented an offline-first, multi-resolution contour rendering and elevation-
 
 Brown, L. (2024). Weighted median filtering for terrain and contour generalization. *Proceedings of the ICA, 6*, 1–4. https://doi.org/10.5194/ica-proc-6-4-2024
 
-Chaikin, G. M. (1974). An algorithm for high-speed curve generation. *Computer Graphics and Image Processing, 3, 346–349. https://doi.org/10.1016/0146-664X(74)90028-8
+Chaikin, G. M. (1974). An algorithm for high-speed curve generation. *Computer Graphics and Image Processing, 3, 346–349.* https://doi.org/10.1016/0146-664X(74)90028-8
 
-Douglas, D. H., & Peucker, T. K. (1973). Algorithms for the reduction of the number of points required to represent a digitized line or its caricature. *Cartographica, 10, 112–122. https://doi.org/10.3138/FM57-6770-U75U-7727
+Douglas, D. H., & Peucker, T. K. (1973). Algorithms for the reduction of the number of points required to represent a digitized line or its caricature. *Cartographica, 10, 112–122.* https://doi.org/10.3138/FM57-6770-U75U-7727
 
-Farr, T. G., Rosen, P. A., Caro, E., Crippen, R., Duren, R., Hensley, S., Kobrick, M., Paller, M., Rodriguez, E., Roth, L., Seal, D., Shaffer, S., Shimada, J., Umland, J., Werner, M., Oskin, M., Burbank, D., & Alsdorf, D. (2007). The Shuttle Radar Topography Mission. *Reviews of Geophysics, 45, RG2004. https://doi.org/10.1029/2005RG000183
+Farr, T. G., Rosen, P. A., Caro, E., Crippen, R., Duren, R., Hensley, S., Kobrick, M., Paller, M., Rodriguez, E., Roth, L., Seal, D., Shaffer, S., Shimada, J., Umland, J., Werner, M., Oskin, M., Burbank, D., & Alsdorf, D. (2007). The Shuttle Radar Topography Mission. *Reviews of Geophysics, 45, RG2004.* https://doi.org/10.1029/2005RG000183
 
-Goodchild, M. F. (1992). Geographical information science. *International Journal of Geographical Information Systems, 6, 31–45. https://doi.org/10.1080/02693799208901893
+Goodchild, M. F. (1992). Geographical information science. *International Journal of Geographical Information Systems, 6, 31–45.* https://doi.org/10.1080/02693799208901893
 
-Haklay, M., & Weber, P. (2008). OpenStreetMap: User-generated street maps. *IEEE Pervasive Computing, 7, 12–18. https://doi.org/10.1109/MPRV.2008.80
+Haklay, M., & Weber, P. (2008). OpenStreetMap: User-generated street maps. *IEEE Pervasive Computing, 7, 12–18.* https://doi.org/10.1109/MPRV.2008.80
 
 Kraak, M.-J., & Ormeling, F. (2020). *Cartography: Visualization of Spatial Data* (3rd ed.). CRC Press.
 
@@ -300,24 +300,22 @@ van Oosterom, P. (1993). The reactive-tree: A storage structure for a seamless, 
 
 Wallner, A. G., Piechl, T., Paulus, G., & Anders, K.-H. (2022). Open source vector tile creation for spatial data infrastructure applications. *AGILE: GIScience Series, 3*, 1–7. https://doi.org/10.5194/agile-giss-3-67-2022
 
-Wang, G., & Chen, J. (2022). A vector data model for efficiently rendering large vector maps on global 3D terrain surfaces. *ISPRS International Journal of Geo-Information, 11, 234. https://doi.org/10.3390/ijgi11040234
+Wang, G., & Chen, J. (2022). A vector data model for efficiently rendering large vector maps on global 3D terrain surfaces. *ISPRS International Journal of Geo-Information, 11, 234.* https://doi.org/10.3390/ijgi11040234
 
-Wang, R., Yan, H., Jin, J., & Gao, X. (2024). Automated generalization of contour cluster considering multi-scale structural similarity relations. *Transactions in GIS, 28, 2244–2261. https://doi.org/10.1111/tgis.13232
+Wang, R., Yan, H., Jin, J., & Gao, X. (2024). Automated generalization of contour cluster considering multi-scale structural similarity relations. *Transactions in GIS, 28, 2244–2261.* https://doi.org/10.1111/tgis.13232
 
 Weibel, R., & Dutton, G. (1999). Generalising spatial data and dealing with multiple representations. In P. A. Longley, M. F. Goodchild, D. J. Maguire, & D. W. Rhind (Eds.), *Geographic Information Systems: Principles and Techniques* (pp. 125–155). Longman.
 
-Yang, B., Purves, R. S., & Weibel, R. (2007). Efficient transmission of vector data over the Internet. *International Journal of Geographical Information Science, 21, 215–237. https://doi.org/10.1080/13658810600894281
+Yang, B., Purves, R. S., & Weibel, R. (2007). Efficient transmission of vector data over the Internet. *International Journal of Geographical Information Science, 21, 215–237.* https://doi.org/10.1080/13658810600894281
 
-Zhang, D., & Deng, J. (2023). Progressive dynamic registration method for tile maps based on optimum multi-features. *Applied Sciences, 13, 4282. https://doi.org/10.3390/app13074282
+Zhang, D., & Deng, J. (2023). Progressive dynamic registration method for tile maps based on optimum multi-features. *Applied Sciences, 13, 4282.* https://doi.org/10.3390/app13074282
 
-Zheng, S., Zhou, L., Zhong, Y., & Lv, G. (2025). Organizing, transmitting, and accessing vector data in DGGS based on progressive tile structure. *Transactions in GIS, 29. https://doi.org/10.1111/tgis.13302
-
-
+Zheng, S., Zhou, L., Zhong, Y., & Lv, G. (2025). Organizing, transmitting, and accessing vector data in DGGS based on progressive tile structure. *Transactions in GIS, 29.* https://doi.org/10.1111/tgis.13302
 ## Tables
 
 **Table 1. Offline data layers, resolutions, and storage footprints.**
 
-| Layer | Content | Resolution / interval | Footprint (v34) |
+| Layer | Content | Resolution / interval | Footprint (v35) |
 |---|---|---|---|
 | National overview | 20-m contours, stride-decimated for low zoom | 500 m / 800 m level selection at z < 9 | 65 MB (single file) |
 | Fine tiles | 20-m contours, 4°×4° grid, WGS84 | 50 m at z = 9; 20 m at z ≥ 10 | 166 tiles, 5.2 GB |
@@ -377,7 +375,7 @@ Zheng, S., Zhou, L., Zhong, Y., & Lv, G. (2025). Organizing, transmitting, and a
 
 ## Figure Legends
 
-Vector illustrations are provided in `figures/` (SVG, named `fig1`–`fig7`; convert to PDF/EPS at ≥300 dpi for final Wiley submission). A representative raster map screenshot of the Hengduan Mountains should be added as Figure 8 during revision.
+Vector illustrations are provided in `figures/` as both SVG and vector PDF (`fig1`–`fig7`; resolution-independent, equivalent to ≥300 dpi for Wiley submission). Figure 8 is an 1800 × 1100 RGB PNG captured directly from the v35 application.
 
 **Figure 1.** (`figures/fig1_architecture.svg`) System architecture of the offline contour atlas, showing the three data layers, compact codecs, Web Worker DEM decoding, WebGL/Canvas dual rendering backend, and browser/Electron/Capacitor deployment targets.
 
@@ -392,6 +390,8 @@ Vector illustrations are provided in `figures/` (SVG, named `fig1`–`fig7`; con
 **Figure 6.** (`figures/fig6_geometry_fidelity.svg`) Contour geometry fidelity versus vertex reduction across $\sigma \in \{1, 2\}$, Chaikin passes $\in \{0, 1, 2\}$, and DP on/off in two 0.4° × 0.4° test windows.
 
 **Figure 7.** (`figures/fig7_memory_bounded.svg`) Post-garbage-collection heap across repeated zoom rounds (Hengduan Mountains viewport), comparing bounded Int16 DEM caching against the unbounded Int32 baseline.
+
+**Figure 8.** (`figures/fig8_hengduan_z8.png`) Hengduan Mountains at zoom 8 rendered by the v35 prototype under the 800-m overview interval, showing smoothed 20-m-derived contours, transparent elevation tinting, rivers, and relief labels annotated with mean elevation (e.g., Gongga Shan 7,556 m, Meili Snow Mountain 6,740 m). This illustrates the cartographic outcome of the interval coarsening and angle-gated smoothing described in Sections 4.4–4.5.
 
 
 

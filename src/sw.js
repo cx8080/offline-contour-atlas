@@ -1,7 +1,7 @@
 /* 等高线地图 - Service Worker（离线优先）
    缓存：应用外壳 + 等高线数据（WGS84，本地）
         在线底图瓦片（可选）按请求缓存，供离线回放 */
-const SHELL_CACHE = 'contour-atlas-shell-v34';
+const SHELL_CACHE = 'contour-atlas-shell-v35';
 const BASE_CACHE = 'contour-atlas-basemap-v1';
 const SHELL_FILES = [
   './', './index.html', './styles.css', './app.js', './cities.js', './capacitor-shim.js',

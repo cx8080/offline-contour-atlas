@@ -1,11 +1,11 @@
 # Offline Contour Atlas — Multi-Resolution Contour Rendering and Elevation Query
 
-[![Build](https://img.shields.io/badge/build-v34-blue)](https://github.com/cx8080/offline-contour-atlas)
+[![Build](https://img.shields.io/badge/build-v35-blue)](https://github.com/cx8080/offline-contour-atlas)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 An offline-first, multi-resolution topographic contour atlas whose primary study area is China (20-m contour interval, WGS84), with an auxiliary global spherical view including ocean bathymetric contours. Designed for interactive pan/zoom on memory-constrained mobile WebViews as well as desktop browsers.
 
-This repository accompanies the manuscript *"Offline Multi-Resolution Contour Rendering and Elevation Query for Mobile and Desktop GIS: A Viewport-Clipped Progressive Decoding Framework"* submitted to *Transactions in GIS*.
+This repository accompanies the manuscript *"Offline Multi-Resolution Contour Rendering and Elevation Query for Mobile and Desktop GIS: A Viewport-Clipped Progressive Decoding Framework"* prepared for submission to *Transactions in GIS*.
 
 ## Key features
 
@@ -35,7 +35,7 @@ experiments/          Controlled evaluation scripts + measured result JSONs
   exp3_desktop_benchmark.mjs  20-round (340-step) repeated-zoom benchmark
   exp4_ablation.mjs    Six-variant single-mechanism ablation
   make_figures.py     Generates figures/ from the measured JSONs
-figures/              Seven SVG figures (four method diagrams, three data plots)
+figures/              Seven figures as SVG + vector PDF (four method diagrams, three data plots), plus fig8_hengduan_z8.png
 manuscript.md         English manuscript for Transactions in GIS
 投稿检查表与待补实验.md  Submission checklist and experimental protocol
 LICENSE               MIT License

@@ -373,7 +373,7 @@
      之后由 sw.js 的 network-first 保证每次启动都读磁盘最新版。 -->
 <script>
 (function () {
-  var V = 'v34';
+  var V = 'v35';
   // sessionStorage 防止旧 SW 偶尔吐回旧 index 时两个版本互相重载死循环。
   try { if (sessionStorage.getItem('contour_atlas_healed_' + V)) return; } catch (e) {}
   try {
@@ -417,7 +417,7 @@
 <script src="data/water_polygons.js"></script>
 <script src="sea_data.js"></script>
 <script src="capacitor-shim.js"></script>
-<script src="app.js?v=34"></script>
+<script src="app.js?v=35"></script>
 <div class="rb-modal" id="rbModal" style="display:none">
   <div class="rb-dialog">
     <div class="rb-head"><b>徒步路书 · <span id="rbTitle">路线</span></b><button class="rb-close" id="rbClose">×</button></div>
