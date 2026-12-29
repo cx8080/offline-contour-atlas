@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<title>Standard Leaflet Canvas baseline</title>
+<link rel="stylesheet" href="/vendor/leaflet.css">
+<style>html,body,#map{margin:0;padding:0;width:100%;height:100%;}</style>
+</head><body>
+<div id="map"></div>
+<script src="/vendor/leaflet.js"></script>
+<script src="/data/china_20m_overview.js"></script>
+<script>
+// Conventional Leaflet + Canvas baseline: eager full-level varint decoding,
+// no viewport clipping, no DP, no smoothing, no level budget, no bounded cache.
+// Renders the same national overview at the same LOD intervals as the proposed
+// system. Fine-tile loading is intentionally not implemented in the baseline.
+var map = L.map('map', { renderer: L.canvas(), zoomControl: false, attributionControl: false,
+  preferCanvas: true }).setView([28.8, 99.5], 8);
+var layer = null;
+function unzig(v){ return (v >>> 1) ^ -(v & 1); }
+function b64ToBytes(s){
+  var bin = atob(s), out = new Uint8Array(bin.length);
+  for (var i=0;i<bin.length;i++) out[i]=bin.charCodeAt(i);
+  return out;
+}
+function decodeFull(b64){
+  var buf = b64ToBytes(b64), i=0, n=buf.length, lines=[];
+  function rd(){ var v=0, sh=0, b; do { b=buf[i++]; v |= (b & 0x7F) << sh; sh += 7; } while (b & 0x80); return v; }
+  while (i < n) {
+    var cnt=rd(), x=unzig(rd()), y=unzig(rd()), p;
+    var line=[[x/10000, y/10000]];
+    for (p=1;p<cnt;p++){ x += unzig(rd()); y += unzig(rd()); line.push([x/10000, y/10000]); }
+    if (line.length >= 2) lines.push(line);
+  }
+  return lines;
+}
+function renderStep(z){
+  if (layer){ map.removeLayer(layer); layer = null; }
+  var minIv = (z < 8) ? 500 : 800;
+  var src = window.NATIONAL_OVERVIEW.data;
+  var group = L.layerGroup();
+  var vertices = 0;
+  for (var i=0;i<src.length;i++){
+    if (Math.abs(src[i][0] % minIv) > 1e-6) continue;
+    var lines = decodeFull(src[i][1]);
+    for (var k=0;k<lines.length;k++){
+      vertices += lines[k].length;
+      L.polyline(lines[k], { color:'#556070', weight:0.7, opacity:0.85, interactive:false }).addTo(group);
+    }
+  }
+  group.addTo(map);
+  layer = group;
+  return vertices;
+}
+window.__baseline = { ready: true, renderStep: renderStep, map: map };
+</script>
+</body></html>

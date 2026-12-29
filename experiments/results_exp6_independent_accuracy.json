@@ -1,0 +1,191 @@
+{
+  "reference": "OpenTopoData aster30m (ASTER GDEM 30 m)",
+  "n_valid": 500,
+  "n_total": 500,
+  "seed": 20261226,
+  "fine_vs_aster": {
+    "n": 500,
+    "MAE": 10.37,
+    "RMSE": 14.44,
+    "P95_abs": 30.1,
+    "bias": 2.19,
+    "max_abs": 82.58,
+    "CI95_MAE": [
+      9.48,
+      11.27
+    ]
+  },
+  "coarse_vs_aster": {
+    "n": 500,
+    "MAE": 112.87,
+    "RMSE": 215.17,
+    "P95_abs": 489.6,
+    "bias": -12.22,
+    "max_abs": 1307.0,
+    "CI95_MAE": [
+      97.49,
+      129.31
+    ]
+  },
+  "srtm_vs_aster_reference_disagreement": {
+    "n": 500,
+    "MAE": 7.5,
+    "RMSE": 9.76,
+    "P95_abs": 19.0,
+    "bias": 2.25,
+    "max_abs": 32.0
+  },
+  "fine_vs_srtm": {
+    "n": 500,
+    "MAE": 7.4,
+    "RMSE": 11.69,
+    "P95_abs": 25.16,
+    "bias": -0.06,
+    "max_abs": 50.58
+  },
+  "coarse_vs_srtm": {
+    "n": 500,
+    "MAE": 111.74,
+    "RMSE": 214.93,
+    "P95_abs": 483.45,
+    "bias": -14.47,
+    "max_abs": 1292.0
+  },
+  "by_class": {
+    "plain": {
+      "n": 100,
+      "fine_vs_aster": {
+        "n": 100,
+        "MAE": 6.24,
+        "RMSE": 8.4,
+        "P95_abs": 14.41,
+        "bias": 4.12,
+        "max_abs": 29.17
+      },
+      "coarse_vs_aster": {
+        "n": 100,
+        "MAE": 20.97,
+        "RMSE": 47.81,
+        "P95_abs": 87.65,
+        "bias": -0.57,
+        "max_abs": 288.0
+      },
+      "srtm_vs_aster": {
+        "n": 100,
+        "MAE": 5.98,
+        "RMSE": 7.58,
+        "P95_abs": 15.0,
+        "bias": 4.38,
+        "max_abs": 20.0
+      }
+    },
+    "hill": {
+      "n": 100,
+      "fine_vs_aster": {
+        "n": 100,
+        "MAE": 9.53,
+        "RMSE": 12.39,
+        "P95_abs": 22.07,
+        "bias": 5.48,
+        "max_abs": 43.26
+      },
+      "coarse_vs_aster": {
+        "n": 100,
+        "MAE": 55.77,
+        "RMSE": 87.3,
+        "P95_abs": 199.85,
+        "bias": 19.77,
+        "max_abs": 323.0
+      },
+      "srtm_vs_aster": {
+        "n": 100,
+        "MAE": 6.15,
+        "RMSE": 7.77,
+        "P95_abs": 15.0,
+        "bias": 3.59,
+        "max_abs": 30.0
+      }
+    },
+    "plateau": {
+      "n": 100,
+      "fine_vs_aster": {
+        "n": 100,
+        "MAE": 9.95,
+        "RMSE": 12.55,
+        "P95_abs": 23.53,
+        "bias": -0.72,
+        "max_abs": 44.93
+      },
+      "coarse_vs_aster": {
+        "n": 100,
+        "MAE": 109.01,
+        "RMSE": 156.66,
+        "P95_abs": 330.05,
+        "bias": -22.41,
+        "max_abs": 575.0
+      },
+      "srtm_vs_aster": {
+        "n": 100,
+        "MAE": 7.99,
+        "RMSE": 10.77,
+        "P95_abs": 20.15,
+        "bias": 0.41,
+        "max_abs": 32.0
+      }
+    },
+    "high_mountain": {
+      "n": 100,
+      "fine_vs_aster": {
+        "n": 100,
+        "MAE": 16.43,
+        "RMSE": 22.35,
+        "P95_abs": 48.15,
+        "bias": 0.8,
+        "max_abs": 82.58
+      },
+      "coarse_vs_aster": {
+        "n": 100,
+        "MAE": 327.67,
+        "RMSE": 433.54,
+        "P95_abs": 883.35,
+        "bias": -69.35,
+        "max_abs": 1307.0
+      },
+      "srtm_vs_aster": {
+        "n": 100,
+        "MAE": 10.35,
+        "RMSE": 12.45,
+        "P95_abs": 23.0,
+        "bias": -0.33,
+        "max_abs": 32.0
+      }
+    },
+    "basin": {
+      "n": 100,
+      "fine_vs_aster": {
+        "n": 100,
+        "MAE": 9.68,
+        "RMSE": 12.68,
+        "P95_abs": 30.15,
+        "bias": 1.26,
+        "max_abs": 41.25
+      },
+      "coarse_vs_aster": {
+        "n": 100,
+        "MAE": 50.94,
+        "RMSE": 95.29,
+        "P95_abs": 201.0,
+        "bias": 11.48,
+        "max_abs": 614.0
+      },
+      "srtm_vs_aster": {
+        "n": 100,
+        "MAE": 7.03,
+        "RMSE": 9.35,
+        "P95_abs": 19.2,
+        "bias": 3.21,
+        "max_abs": 32.0
+      }
+    }
+  }
+}

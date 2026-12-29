@@ -70,9 +70,11 @@ def fig1_architecture():
 
 def fig5_vertical():
     d = load('results_exp1_vertical_accuracy.json')
-    if not d: return
+    d6 = load('results_exp6_independent_accuracy.json')
+    if not d or not d6: return
     s = d['summary']
-    W, H = 820, 420
+    s6 = d6['by_class']
+    W, H = 820, 430
     b = []
     x0, y0, pw, ph = 70, 70, 690, 260
     b.append('<line x1="%d" y1="%d" x2="%d" y2="%d" class="ax"/>' % (x0, y0 + ph, x0 + pw, y0 + ph))
@@ -88,23 +90,27 @@ def fig5_vertical():
     step = pw / len(names)
     for i, (k, label) in enumerate(names):
         cx = x0 + step * (i + 0.5)
-        c = s['by_class'][k]
-        for j, (tier, col) in enumerate((('fine', '#2563a6'), ('coarse', '#d97736'))):
-            v = c[tier]['MAE']
-            bw = 32
-            bx = cx - bw - 3 + j * (bw + 6)
+        vals = [('fine vs ASTER', s6[k]['fine_vs_aster']['MAE'], '#1d4ed8'),
+                ('fine vs SRTM', s['by_class'][k]['fine']['MAE'], '#60a5fa'),
+                ('coarse vs ASTER', s6[k]['coarse_vs_aster']['MAE'], '#d97736')]
+        for j, (_, v, col) in enumerate(vals):
+            bw = 24
+            bx = cx - 1.5 * bw - 4 + j * (bw + 4)
             bh = min(ph, v / ymax * ph)
             b.append('<rect x="%.1f" y="%.1f" width="%d" height="%.1f" fill="%s"/>'
                      % (bx, y0 + ph - bh, bw, bh, col))
-            b.append('<text x="%.1f" y="%.1f" text-anchor="middle" class="sm">%.1f</text>'
-                     % (bx + bw / 2, y0 + ph - bh - 5, v))
+            if v <= ymax:
+                b.append('<text x="%.1f" y="%.1f" text-anchor="middle" class="sm">%.1f</text>'
+                         % (bx + bw / 2, y0 + ph - bh - 5, v))
         b.append('<text x="%.1f" y="%d" text-anchor="middle" class="lbl">%s</text>' % (cx, y0 + ph + 22, label))
-    b.append('<rect x="%d" y="%d" width="14" height="14" fill="#2563a6"/><text x="%d" y="%d" class="sm">Fine DEM (bilinear)</text>'
-             % (x0 + 20, y0 - 34, x0 + 40, y0 - 22))
-    b.append('<rect x="%d" y="%d" width="14" height="14" fill="#d97736"/><text x="%d" y="%d" class="sm">Coarse fallback (0.05°)</text>'
-             % (x0 + 220, y0 - 34, x0 + 240, y0 - 22))
-    b.append('<text x="20" y="400" class="sm">Figure 5. Vertical MAE by terrain class against OpenTopoData SRTM 30 m (N = 500, 100 per class; '
-             'overall fine MAE 7.40 m, RMSE 11.69 m; coarse MAE 111.74 m, RMSE 214.93 m).</text>')
+    for j, (lab, col) in enumerate([('Fine vs ASTER GDEM (independent)', '#1d4ed8'),
+                                    ('Fine vs SRTM (related source)', '#60a5fa'),
+                                    ('Coarse fallback vs ASTER (bars capped at 400 m)', '#d97736')]):
+        xx = x0 + 10 + j * 235
+        b.append('<rect x="%d" y="%d" width="12" height="12" fill="%s"/><text x="%d" y="%d" class="sm">%s</text>'
+                 % (xx, y0 - 34, col, xx + 17, y0 - 24, lab))
+    b.append('<text x="20" y="412" class="sm">Figure 5. Vertical MAE by terrain class (N = 500, 100 per class). Overall fine MAE 10.37 m '
+             '[9.48, 11.27] vs ASTER and 7.40 m vs SRTM; SRTM–ASTER reference disagreement 7.50 m.</text>')
     open(os.path.join(FIG, 'fig5_vertical_accuracy.svg'), 'w', encoding='utf-8').write(svg_wrap(W, H, '\n'.join(b)))
 
 
@@ -268,7 +274,40 @@ def fig4_smooth():
     open(os.path.join(FIG, 'fig4_adaptive_smooth.svg'), 'w', encoding='utf-8').write(svg_wrap(W, H, '\n'.join(b)))
 
 
+def fig9_external_baseline():
+    base = load('results_exp7_leaflet_baseline.json')
+    rep = load('results_exp8_desktop_repeated.json')
+    if not base or not rep: return
+    summary = rep['summary']
+    W, H = 820, 430
+    b = []
+    # Two panels: median step time (left) and peak heap (right)
+    panels = [
+        (60, 'Median step time (ms)', base['stepMsMedian'], summary['stepMsMedian']['mean'], 1600),
+        (440, 'Peak JS heap (MB)', base['peakHeapMB'], summary['peakHeapMB']['mean'], 5200),
+    ]
+    for x0, title, v_base, v_prop, ymax in panels:
+        y0, pw, ph = 80, 300, 230
+        b.append('<text x="%d" y="42" class="lbl">%s</text>' % (x0, title))
+        b.append('<line x1="%d" y1="%d" x2="%d" y2="%d" class="ax"/>' % (x0, y0 + ph, x0 + pw, y0 + ph))
+        b.append('<line x1="%d" y1="%d" x2="%d" y2="%d" class="ax"/>' % (x0, y0, x0, y0 + ph))
+        for t in range(0, ymax + 1, ymax // 4):
+            y = y0 + ph - t / ymax * ph
+            b.append('<line x1="%d" y1="%.1f" x2="%d" y2="%.1f" class="grid"/>' % (x0, y, x0 + pw, y))
+            b.append('<text x="%d" y="%.1f" text-anchor="end" class="sm">%d</text>' % (x0 - 6, y + 4, t))
+        for j, (lab, v, col) in enumerate([('Leaflet', v_base, '#d97736'), ('Proposed', v_prop, '#2563a6')]):
+            bw = 70
+            bx = x0 + 45 + j * 130
+            bh = min(ph, v / ymax * ph)
+            b.append('<rect x="%d" y="%.1f" width="%d" height="%.1f" fill="%s"/>' % (bx, y0 + ph - bh, bw, bh, col))
+            b.append('<text x="%d" y="%.1f" text-anchor="middle" class="sm">%.0f</text>' % (bx + bw / 2, y0 + ph - bh - 6, v))
+            b.append('<text x="%d" y="%d" text-anchor="middle" class="lbl">%s</text>' % (bx + bw / 2, y0 + ph + 20, lab))
+    b.append('<text x="20" y="412" class="sm">Figure 9. External-tool baseline on the identical 340-step schedule: median step time and peak heap. '
+             'Proposed framework is faster but shows higher transient peak heap because it additionally loads fine tiles and DEM.</text>')
+    open(os.path.join(FIG, 'fig9_external_baseline.svg'), 'w', encoding='utf-8').write(svg_wrap(W, H, '\n'.join(b)))
+
+
 if __name__ == '__main__':
     fig1_architecture(); fig2_viewport(); fig3_lod(); fig4_smooth()
-    fig5_vertical(); fig6_geometry(); fig7_memory()
+    fig5_vertical(); fig6_geometry(); fig7_memory(); fig9_external_baseline()
     print('figures:', sorted(os.listdir(FIG)))

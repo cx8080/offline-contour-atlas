@@ -1,0 +1,40 @@
+{
+  "baseline": "Leaflet 1.x Canvas + eager full-level varint decode (no clip/DP/budget/LRU)",
+  "schedule": "z4->z12->z4 x20 (340 steps)",
+  "viewport": [
+    28.8,
+    99.5
+  ],
+  "heapStartMB": 131,
+  "peakHeapMB": 1612,
+  "postGcMB": [
+    479,
+    467,
+    467,
+    467,
+    467,
+    467,
+    468,
+    467,
+    470,
+    467,
+    468,
+    467,
+    469,
+    469,
+    468,
+    467,
+    467,
+    468,
+    470,
+    470
+  ],
+  "stepMsMedian": 1354,
+  "stepMsP95": 2102,
+  "stepMsMax": 2380,
+  "longTaskCount": 359,
+  "verticesPerStepMax": 2648098,
+  "timeToFirstContourMs": 29418,
+  "exceptions": [],
+  "measuredAt": "2026-12-29T08:02:57.701Z"
+}

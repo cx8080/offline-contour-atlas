@@ -1,0 +1,238 @@
+{
+  "profile": "desktop default (v35)",
+  "isolation": "fresh Edge process and fresh user-data-dir per run",
+  "schedule": "z4->z12->z4 x20 (340 steps per run)",
+  "viewport": [
+    28.8,
+    99.5
+  ],
+  "runs": 5,
+  "summary": {
+    "peakHeapMB": {
+      "mean": 2977.4,
+      "sd": 126.6,
+      "min": 2849,
+      "max": 3166
+    },
+    "finalPostGcMB": {
+      "mean": 1354.6,
+      "sd": 265.5,
+      "min": 968,
+      "max": 1650
+    },
+    "stepMsMedian": {
+      "mean": 307.8,
+      "sd": 52.1,
+      "min": 229,
+      "max": 352
+    },
+    "stepMsP95": {
+      "mean": 1210.6,
+      "sd": 168.2,
+      "min": 981,
+      "max": 1426
+    },
+    "ttfcMs": {
+      "mean": 22021.2,
+      "sd": 9570.1,
+      "min": 13334,
+      "max": 38209
+    },
+    "longTaskCount": {
+      "mean": 610.4,
+      "sd": 47.4,
+      "min": 534,
+      "max": 651
+    }
+  },
+  "trendTests": [
+    {
+      "run": 1,
+      "S": 128,
+      "z": 4.12,
+      "trend": "increasing"
+    },
+    {
+      "run": 2,
+      "S": 141,
+      "z": 4.542,
+      "trend": "increasing"
+    },
+    {
+      "run": 3,
+      "S": 63,
+      "z": 2.012,
+      "trend": "increasing"
+    },
+    {
+      "run": 4,
+      "S": 123,
+      "z": 3.958,
+      "trend": "increasing"
+    },
+    {
+      "run": 5,
+      "S": 108,
+      "z": 3.472,
+      "trend": "increasing"
+    }
+  ],
+  "individual": [
+    {
+      "peakHeapMB": 3166,
+      "stepMsMedian": 229,
+      "stepMsP95": 981,
+      "longTaskCount": 534,
+      "postGcMB": [
+        34,
+        35,
+        35,
+        202,
+        35,
+        35,
+        35,
+        251,
+        172,
+        1259,
+        967,
+        952,
+        1091,
+        1287,
+        1294,
+        1287,
+        1294,
+        1287,
+        1087,
+        1279
+      ],
+      "run": 1,
+      "ttfcMs": 38209,
+      "exceptions": []
+    },
+    {
+      "peakHeapMB": 2921,
+      "stepMsMedian": 352,
+      "stepMsP95": 1292,
+      "longTaskCount": 651,
+      "postGcMB": [
+        455,
+        607,
+        598,
+        517,
+        520,
+        689,
+        729,
+        883,
+        937,
+        696,
+        721,
+        721,
+        721,
+        803,
+        1176,
+        1036,
+        1272,
+        1411,
+        1230,
+        1325
+      ],
+      "run": 2,
+      "ttfcMs": 19495,
+      "exceptions": []
+    },
+    {
+      "peakHeapMB": 2849,
+      "stepMsMedian": 283,
+      "stepMsP95": 1126,
+      "longTaskCount": 610,
+      "postGcMB": [
+        34,
+        121,
+        369,
+        417,
+        507,
+        1248,
+        1064,
+        1504,
+        1200,
+        1193,
+        1200,
+        1369,
+        1200,
+        1271,
+        989,
+        1689,
+        1377,
+        905,
+        895,
+        968
+      ],
+      "run": 3,
+      "ttfcMs": 13334,
+      "exceptions": []
+    },
+    {
+      "peakHeapMB": 2909,
+      "stepMsMedian": 350,
+      "stepMsP95": 1426,
+      "longTaskCount": 649,
+      "postGcMB": [
+        509,
+        601,
+        1033,
+        771,
+        1000,
+        804,
+        793,
+        1049,
+        830,
+        830,
+        1245,
+        1094,
+        1441,
+        1453,
+        1418,
+        1382,
+        1285,
+        1107,
+        1316,
+        1551
+      ],
+      "run": 4,
+      "ttfcMs": 21779,
+      "exceptions": []
+    },
+    {
+      "peakHeapMB": 3042,
+      "stepMsMedian": 325,
+      "stepMsP95": 1228,
+      "longTaskCount": 608,
+      "postGcMB": [
+        121,
+        297,
+        561,
+        613,
+        985,
+        943,
+        947,
+        1501,
+        1254,
+        1087,
+        1312,
+        1304,
+        1003,
+        1059,
+        1460,
+        1194,
+        1080,
+        1074,
+        1333,
+        1650
+      ],
+      "run": 5,
+      "ttfcMs": 17289,
+      "exceptions": []
+    }
+  ],
+  "measuredAt": "2026-12-29T08:34:10.954Z"
+}

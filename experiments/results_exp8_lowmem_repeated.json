@@ -1,0 +1,268 @@
+{
+  "profile": "lowmem=1 (mobile-like bounds simulated in desktop Edge)",
+  "isolation": "fresh Edge process and fresh user-data-dir per run",
+  "schedule": "z4->z12->z4 x20 (340 steps per run)",
+  "viewport": [
+    28.8,
+    99.5
+  ],
+  "runs": 5,
+  "summary": {
+    "peakHeapMB": {
+      "mean": 2012,
+      "sd": 89.6,
+      "min": 1908,
+      "max": 2083
+    },
+    "finalPostGcMB": {
+      "mean": 673.8,
+      "sd": 217.9,
+      "min": 418,
+      "max": 933
+    },
+    "stepMsMedian": {
+      "mean": 329,
+      "sd": 66.6,
+      "min": 223,
+      "max": 404
+    },
+    "stepMsP95": {
+      "mean": 1634,
+      "sd": 220.3,
+      "min": 1310,
+      "max": 1886
+    },
+    "ttfcMs": {
+      "mean": 13505.6,
+      "sd": 2869,
+      "min": 10760,
+      "max": 18017
+    },
+    "longTaskCount": {
+      "mean": 512.6,
+      "sd": 60.9,
+      "min": 430,
+      "max": 585
+    }
+  },
+  "trendTests": [
+    {
+      "run": 1,
+      "S": 80,
+      "z": 2.563,
+      "trend": "increasing"
+    },
+    {
+      "run": 2,
+      "S": 88,
+      "z": 2.823,
+      "trend": "increasing"
+    },
+    {
+      "run": 3,
+      "S": 28,
+      "z": 0.876,
+      "trend": "no_significant_trend"
+    },
+    {
+      "run": 4,
+      "S": 92,
+      "z": 2.952,
+      "trend": "increasing"
+    },
+    {
+      "run": 5,
+      "S": 9,
+      "z": 0.26,
+      "trend": "no_significant_trend"
+    }
+  ],
+  "individual": [
+    {
+      "peakHeapMB": 2076,
+      "stepMsMedian": 223,
+      "stepMsP95": 1886,
+      "longTaskCount": 474,
+      "postGcMB": [
+        34,
+        121,
+        297,
+        292,
+        582,
+        573,
+        674,
+        611,
+        870,
+        580,
+        593,
+        550,
+        585,
+        756,
+        658,
+        647,
+        659,
+        847,
+        513,
+        594
+      ],
+      "run": 1,
+      "ttfcMs": 13933,
+      "exceptions": [
+        "TypeError: Cannot read properties of null (reading 'length')\n    at buildLineBoxes (http://127.0.0.1:13857/app.js?v=35:1166:33)\n    at renderFineTile (http://127.0.0.1:13857/app.js?v=35:1144:59)\n    at http://127.0.0.1:13857/app.js?v=35:1433:37\n    at Array.forEach (<anonymous>)\n    at updateFineTiles (http://127.0.0.1:13857/app.js?v=35:1433:14)\n    at http://127.0.0.1:13857/app.js?v=35:1480:41",
+        "TypeError: Cannot read properties of null (reading 'length')\n    at buildLineBoxes (http://127.0.0.1:13857/app.js?v=35:1166:33)\n    at renderFineTile (http://127.0.0.1:13857/app.js?v=35:1144:59)\n    at http://127.0.0.1:13857/app.js?v=35:1433:37\n    at Array.forEach (<anonymous>)\n    at updateFineTiles (http://127.0.0.1:13857/app.js?v=35:1433:14)\n    at http://127.0.0.1:13857/app.js?v=35:1472:60",
+        "TypeError: Cannot read properties of null (reading 'length')\n    at buildLineBoxes (http://127.0.0.1:13857/app.js?v=35:1166:33)\n    at renderFineTile (http://127.0.0.1:13857/app.js?v=35:1144:59)\n    at http://127.0.0.1:13857/app.js?v=35:1433:37\n    at Array.forEach (<anonymous>)\n    at updateFineTiles (http://127.0.0.1:13857/app.js?v=35:1433:14)\n    at http://127.0.0.1:13857/app.js?v=35:1480:41",
+        "TypeError: Cannot read properties of null (reading 'length')\n    at buildLineBoxes (http://127.0.0.1:13857/app.js?v=35:1166:33)\n    at renderFineTile (http://127.0.0.1:13857/app.js?v=35:1144:59)\n    at http://127.0.0.1:13857/app.js?v=35:1433:37\n    at Array.forEach (<anonymous>)\n    at updateFineTiles (http://127.0.0.1:13857/app.js?v=35:1433:14)\n    at http://127.0.0.1:13857/app.js?v=35:1472:60",
+        "TypeError: Cannot read properties of null (reading 'length')\n    at buildLineBoxes (http://127.0.0.1:13857/app.js?v=35:1166:33)\n    at renderFineTile (http://127.0.0.1:13857/app.js?v=35:1144:59)\n    at http://127.0.0.1:13857/app.js?v=35:1433:37\n    at Array.forEach (<anonymous>)\n    at updateFineTiles (http://127.0.0.1:13857/app.js?v=35:1433:14)\n    at http://127.0.0.1:13857/app.js?v=35:1472:60"
+      ]
+    },
+    {
+      "peakHeapMB": 2083,
+      "stepMsMedian": 358,
+      "stepMsP95": 1730,
+      "longTaskCount": 544,
+      "postGcMB": [
+        121,
+        457,
+        414,
+        338,
+        714,
+        617,
+        500,
+        587,
+        465,
+        452,
+        463,
+        657,
+        582,
+        917,
+        596,
+        580,
+        644,
+        801,
+        588,
+        867
+      ],
+      "run": 2,
+      "ttfcMs": 10760,
+      "exceptions": [
+        "TypeError: Cannot read properties of null (reading 'length')\n    at buildLineBoxes (http://127.0.0.1:13857/app.js?v=35:1166:33)\n    at renderFineTile (http://127.0.0.1:13857/app.js?v=35:1144:59)\n    at http://127.0.0.1:13857/app.js?v=35:1433:37\n    at Array.forEach (<anonymous>)\n    at updateFineTiles (http://127.0.0.1:13857/app.js?v=35:1433:14)\n    at http://127.0.0.1:13857/app.js?v=35:1480:41",
+        "TypeError: Cannot read properties of null (reading 'length')\n    at buildLineBoxes (http://127.0.0.1:13857/app.js?v=35:1166:33)\n    at renderFineTile (http://127.0.0.1:13857/app.js?v=35:1144:59)\n    at http://127.0.0.1:13857/app.js?v=35:1433:37\n    at Array.forEach (<anonymous>)\n    at updateFineTiles (http://127.0.0.1:13857/app.js?v=35:1433:14)\n    at http://127.0.0.1:13857/app.js?v=35:1472:60",
+        "TypeError: Cannot read properties of null (reading 'length')\n    at buildLineBoxes (http://127.0.0.1:13857/app.js?v=35:1166:33)\n    at renderFineTile (http://127.0.0.1:13857/app.js?v=35:1144:59)\n    at http://127.0.0.1:13857/app.js?v=35:1433:37\n    at Array.forEach (<anonymous>)\n    at updateFineTiles (http://127.0.0.1:13857/app.js?v=35:1433:14)\n    at http://127.0.0.1:13857/app.js?v=35:1472:60",
+        "TypeError: Cannot read properties of null (reading 'length')\n    at buildLineBoxes (http://127.0.0.1:13857/app.js?v=35:1166:33)\n    at renderFineTile (http://127.0.0.1:13857/app.js?v=35:1144:59)\n    at http://127.0.0.1:13857/app.js?v=35:1433:37\n    at Array.forEach (<anonymous>)\n    at updateFineTiles (http://127.0.0.1:13857/app.js?v=35:1433:14)\n    at http://127.0.0.1:13857/app.js?v=35:1472:60",
+        "TypeError: Cannot read properties of null (reading 'length')\n    at buildLineBoxes (http://127.0.0.1:13857/app.js?v=35:1166:33)\n    at renderFineTile (http://127.0.0.1:13857/app.js?v=35:1144:59)\n    at http://127.0.0.1:13857/app.js?v=35:1433:37\n    at Array.forEach (<anonymous>)\n    at updateFineTiles (http://127.0.0.1:13857/app.js?v=35:1433:14)\n    at http://127.0.0.1:13857/app.js?v=35:1472:60"
+      ]
+    },
+    {
+      "peakHeapMB": 1908,
+      "stepMsMedian": 326,
+      "stepMsP95": 1712,
+      "longTaskCount": 530,
+      "postGcMB": [
+        34,
+        283,
+        380,
+        674,
+        767,
+        707,
+        585,
+        1063,
+        597,
+        584,
+        784,
+        605,
+        592,
+        620,
+        580,
+        596,
+        900,
+        654,
+        639,
+        557
+      ],
+      "run": 3,
+      "ttfcMs": 13515,
+      "exceptions": [
+        "TypeError: Cannot read properties of null (reading 'length')\n    at buildLineBoxes (http://127.0.0.1:13857/app.js?v=35:1166:33)\n    at renderFineTile (http://127.0.0.1:13857/app.js?v=35:1144:59)\n    at http://127.0.0.1:13857/app.js?v=35:1433:37\n    at Array.forEach (<anonymous>)\n    at updateFineTiles (http://127.0.0.1:13857/app.js?v=35:1433:14)\n    at http://127.0.0.1:13857/app.js?v=35:1480:41",
+        "TypeError: Cannot read properties of null (reading 'length')\n    at buildLineBoxes (http://127.0.0.1:13857/app.js?v=35:1166:33)\n    at renderFineTile (http://127.0.0.1:13857/app.js?v=35:1144:59)\n    at http://127.0.0.1:13857/app.js?v=35:1433:37\n    at Array.forEach (<anonymous>)\n    at updateFineTiles (http://127.0.0.1:13857/app.js?v=35:1433:14)\n    at http://127.0.0.1:13857/app.js?v=35:1472:60",
+        "TypeError: Cannot read properties of null (reading 'length')\n    at buildLineBoxes (http://127.0.0.1:13857/app.js?v=35:1166:33)\n    at renderFineTile (http://127.0.0.1:13857/app.js?v=35:1144:59)\n    at http://127.0.0.1:13857/app.js?v=35:1433:37\n    at Array.forEach (<anonymous>)\n    at updateFineTiles (http://127.0.0.1:13857/app.js?v=35:1433:14)\n    at http://127.0.0.1:13857/app.js?v=35:1472:60",
+        "TypeError: Cannot read properties of null (reading 'length')\n    at buildLineBoxes (http://127.0.0.1:13857/app.js?v=35:1166:33)\n    at renderFineTile (http://127.0.0.1:13857/app.js?v=35:1144:59)\n    at http://127.0.0.1:13857/app.js?v=35:1433:37\n    at Array.forEach (<anonymous>)\n    at updateFineTiles (http://127.0.0.1:13857/app.js?v=35:1433:14)\n    at http://127.0.0.1:13857/app.js?v=35:1472:60",
+        "TypeError: Cannot read properties of null (reading 'length')\n    at buildLineBoxes (http://127.0.0.1:13857/app.js?v=35:1166:33)\n    at renderFineTile (http://127.0.0.1:13857/app.js?v=35:1144:59)\n    at http://127.0.0.1:13857/app.js?v=35:1433:37\n    at Array.forEach (<anonymous>)\n    at updateFineTiles (http://127.0.0.1:13857/app.js?v=35:1433:14)\n    at http://127.0.0.1:13857/app.js?v=35:1472:60"
+      ]
+    },
+    {
+      "peakHeapMB": 1920,
+      "stepMsMedian": 404,
+      "stepMsP95": 1310,
+      "longTaskCount": 585,
+      "postGcMB": [
+        467,
+        427,
+        570,
+        620,
+        617,
+        529,
+        539,
+        518,
+        905,
+        1110,
+        553,
+        637,
+        768,
+        641,
+        677,
+        759,
+        595,
+        678,
+        703,
+        933
+      ],
+      "run": 4,
+      "ttfcMs": 18017,
+      "exceptions": [
+        "TypeError: Cannot read properties of null (reading 'length')\n    at buildLineBoxes (http://127.0.0.1:13857/app.js?v=35:1166:33)\n    at renderFineTile (http://127.0.0.1:13857/app.js?v=35:1144:59)\n    at http://127.0.0.1:13857/app.js?v=35:1433:37\n    at Array.forEach (<anonymous>)\n    at updateFineTiles (http://127.0.0.1:13857/app.js?v=35:1433:14)\n    at http://127.0.0.1:13857/app.js?v=35:1480:41",
+        "TypeError: Cannot read properties of null (reading 'length')\n    at buildLineBoxes (http://127.0.0.1:13857/app.js?v=35:1166:33)\n    at renderFineTile (http://127.0.0.1:13857/app.js?v=35:1144:59)\n    at http://127.0.0.1:13857/app.js?v=35:1433:37\n    at Array.forEach (<anonymous>)\n    at updateFineTiles (http://127.0.0.1:13857/app.js?v=35:1433:14)\n    at http://127.0.0.1:13857/app.js?v=35:1472:60",
+        "TypeError: Cannot read properties of null (reading 'length')\n    at buildLineBoxes (http://127.0.0.1:13857/app.js?v=35:1166:33)\n    at renderFineTile (http://127.0.0.1:13857/app.js?v=35:1144:59)\n    at http://127.0.0.1:13857/app.js?v=35:1433:37\n    at Array.forEach (<anonymous>)\n    at updateFineTiles (http://127.0.0.1:13857/app.js?v=35:1433:14)\n    at http://127.0.0.1:13857/app.js?v=35:1472:60",
+        "TypeError: Cannot read properties of null (reading 'length')\n    at buildLineBoxes (http://127.0.0.1:13857/app.js?v=35:1166:33)\n    at renderFineTile (http://127.0.0.1:13857/app.js?v=35:1144:59)\n    at http://127.0.0.1:13857/app.js?v=35:1433:37\n    at Array.forEach (<anonymous>)\n    at updateFineTiles (http://127.0.0.1:13857/app.js?v=35:1433:14)\n    at http://127.0.0.1:13857/app.js?v=35:1472:60",
+        "TypeError: Cannot read properties of null (reading 'length')\n    at buildLineBoxes (http://127.0.0.1:13857/app.js?v=35:1166:33)\n    at renderFineTile (http://127.0.0.1:13857/app.js?v=35:1144:59)\n    at http://127.0.0.1:13857/app.js?v=35:1433:37\n    at Array.forEach (<anonymous>)\n    at updateFineTiles (http://127.0.0.1:13857/app.js?v=35:1433:14)\n    at http://127.0.0.1:13857/app.js?v=35:1472:60"
+      ]
+    },
+    {
+      "peakHeapMB": 2073,
+      "stepMsMedian": 334,
+      "stepMsP95": 1532,
+      "longTaskCount": 430,
+      "postGcMB": [
+        21,
+        189,
+        332,
+        333,
+        825,
+        483,
+        789,
+        618,
+        844,
+        662,
+        557,
+        557,
+        818,
+        607,
+        527,
+        568,
+        412,
+        434,
+        500,
+        418
+      ],
+      "run": 5,
+      "ttfcMs": 11303,
+      "exceptions": [
+        "TypeError: Cannot read properties of null (reading 'length')\n    at buildLineBoxes (http://127.0.0.1:13857/app.js?v=35:1166:33)\n    at renderFineTile (http://127.0.0.1:13857/app.js?v=35:1144:59)\n    at http://127.0.0.1:13857/app.js?v=35:1433:37\n    at Array.forEach (<anonymous>)\n    at updateFineTiles (http://127.0.0.1:13857/app.js?v=35:1433:14)\n    at http://127.0.0.1:13857/app.js?v=35:1480:41",
+        "TypeError: Cannot read properties of null (reading 'length')\n    at buildLineBoxes (http://127.0.0.1:13857/app.js?v=35:1166:33)\n    at renderFineTile (http://127.0.0.1:13857/app.js?v=35:1144:59)\n    at http://127.0.0.1:13857/app.js?v=35:1433:37\n    at Array.forEach (<anonymous>)\n    at updateFineTiles (http://127.0.0.1:13857/app.js?v=35:1433:14)\n    at http://127.0.0.1:13857/app.js?v=35:1472:60",
+        "TypeError: Cannot read properties of null (reading 'length')\n    at buildLineBoxes (http://127.0.0.1:13857/app.js?v=35:1166:33)\n    at renderFineTile (http://127.0.0.1:13857/app.js?v=35:1144:59)\n    at http://127.0.0.1:13857/app.js?v=35:1433:37\n    at Array.forEach (<anonymous>)\n    at updateFineTiles (http://127.0.0.1:13857/app.js?v=35:1433:14)\n    at http://127.0.0.1:13857/app.js?v=35:1472:60",
+        "TypeError: Cannot read properties of null (reading 'length')\n    at buildLineBoxes (http://127.0.0.1:13857/app.js?v=35:1166:33)\n    at renderFineTile (http://127.0.0.1:13857/app.js?v=35:1144:59)\n    at http://127.0.0.1:13857/app.js?v=35:1433:37\n    at Array.forEach (<anonymous>)\n    at updateFineTiles (http://127.0.0.1:13857/app.js?v=35:1433:14)\n    at http://127.0.0.1:13857/app.js?v=35:1472:60",
+        "TypeError: Cannot read properties of null (reading 'length')\n    at buildLineBoxes (http://127.0.0.1:13857/app.js?v=35:1166:33)\n    at renderFineTile (http://127.0.0.1:13857/app.js?v=35:1144:59)\n    at http://127.0.0.1:13857/app.js?v=35:1433:37\n    at Array.forEach (<anonymous>)\n    at updateFineTiles (http://127.0.0.1:13857/app.js?v=35:1433:14)\n    at http://127.0.0.1:13857/app.js?v=35:1472:60"
+      ]
+    }
+  ],
+  "measuredAt": "2026-12-29T08:52:14.021Z"
+}
